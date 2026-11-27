@@ -94,7 +94,8 @@ function render(){
     return;
   }
   const pr = DATA.profiles[pid];
-  const items = pr[mode][lang] || pr[mode].uk;
+  const key = mode === 'self' ? 'person' : 'others';
+  const items = (pr[key] && (pr[key][lang] || pr[key].uk)) || [];
   out.innerHTML = '<h2>'+ (pr.label[lang]||pr.label.uk) +'</h2><ul class="adv">' +
     items.map(s=>'<li>'+s+'</li>').join('') + '</ul>';
 }
