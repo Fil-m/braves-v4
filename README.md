@@ -29,7 +29,6 @@ und **nicht validiert**; verbindlich ist das englische Original.
 | `impressum.html` | Impressum, Datenschutz, Privacy (DE/EN/UK) |
 | `assets/fonts.css`, `assets/fonts/*.woff2` | lokaler Font Outfit, keine Google-Anfragen |
 | `assets/qr-telegram.png` | lokaler QR-Code |
-| `assets/items_provisional.json` | die 18 eigenen Fragen (Quelle fuer `build.py`) |
 
 ## Zielgruppe
 
@@ -51,7 +50,12 @@ Die Ergebnisse zeigen Punkte, Schwelle und eine Stufe - keine prozentualen Balke
 Prozentwert bei diesen Instrumenten keine Schwere oder Wahrscheinlichkeit bedeutet. Ein Ergebnis
 unter der Schwelle schließt Besonderheiten nicht aus; das steht unter jedem Ergebnis. Ein Diagnose
 allein gibt keine Rechte: GdB wird separat beantragt, Schutzrechte greifen ab GdB 50 bzw. mit
-Gleichstellung ab GdB 30, Therapie nur bei Indikation und Genehmigung.
+Gleichstellung ab GdB 30.
+
+Psychotherapie ist nicht in jedem Fall genehmigungspflichtig: Psychotherapeutische Sprechstunde,
+probatorische Sitzungen und Akutbehandlung sind ohne Genehmigung der Krankenkasse möglich (die
+Akutbehandlung wird nur angezeigt), eine Kurz- oder Langzeittherapie wird dagegen bei der Kasse
+beantragt. Was im Einzelfall gilt, klärt die Praxis oder die Krankenkasse.
 
 ## Bauen
 
