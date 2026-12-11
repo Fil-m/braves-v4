@@ -40,22 +40,22 @@ S_YESNO = [(0, 'Nein', 'No', 'Ні'), (1, 'Ja', 'Yes', 'Так')]
 S_PROV = [(1, 'Nein', 'No', 'Ні'), (2, 'Manchmal', 'Sometimes', 'Іноді'), (3, 'Ja', 'Yes', 'Так')]
 
 ASRS = [
-    ("Wie oft haben Sie Schwierigkeiten, die letzten Details eines Projekts abzuschließen, wenn die schwierigen Teile erledigt sind?",
+    ("Wie oft hast du Schwierigkeiten, die letzten Details eines Projekts abzuschließen, wenn die schwierigen Teile erledigt sind?",
      "How often do you have trouble wrapping up the final details of a project, once the challenging parts have been done?",
      "Як часто вам важко довести до кінця останні деталі проєкту, коли складна частина вже зроблена?", True),
-    ("Wie oft fällt es Ihnen schwer, Dinge zu ordnen, wenn eine Aufgabe Organisation verlangt?",
+    ("Wie oft fällt es dir schwer, Dinge zu ordnen, wenn eine Aufgabe Organisation verlangt?",
      "How often do you have difficulty getting things in order when you have to do a task that requires organization?",
      "Як часто вам важко впорядкувати справи, коли завдання потребує організації?", True),
-    ("Wie oft vergessen Sie Termine oder Verpflichtungen?",
+    ("Wie oft vergisst du Termine oder Verpflichtungen?",
      "How often do you have problems remembering appointments or obligations?",
      "Як часто ви забуваєте про зустрічі або зобов'язання?", True),
-    ("Wie oft passiert es Ihnen in einem Gespräch, dass Sie die Sätze anderer beenden, bevor sie selbst fertig sind?",
+    ("Wie oft passiert es dir in einem Gespräch, dass Sie die Sätze anderer beenden, bevor sie selbst fertig sind?",
      "When you're in a conversation, how often do you find yourself finishing the sentences of the people you are talking to, before they can finish them themselves?",
      "Як часто в розмові ви закінчуєте речення співрозмовника, перш ніж він встиг це зробити сам?", False),
-    ("Wie oft fällt es Ihnen schwer abzuwarten, bis Sie an der Reihe sind?",
+    ("Wie oft fällt es dir schwer abzuwarten, bis Sie an der Reihe sind?",
      "How often do you have difficulty waiting your turn in situations when turn taking is required?",
      "Як часто вам важко дочекатися своєї черги, коли треба дотримуватися черговості?", False),
-    ("Wie oft unterbrechen Sie andere, wenn diese beschäftigt sind?",
+    ("Wie oft unterbrichst du andere, wenn diese beschäftigt sind?",
      "How often do you interrupt others when they are busy?",
      "Як часто ви перебиваєте інших, коли вони зайняті?", False),
 ]
@@ -106,7 +106,7 @@ GAD7 = [
 PTSD_STEM = ("Manchmal passieren Menschen Dinge, die ungewöhnlich oder besonders erschreckend, schrecklich oder traumatisch sind. "
              "Zum Beispiel: ein schwerer Unfall oder Brand; körperliche oder sexuelle Gewalt oder Missbrauch; ein Erdbeben oder eine Überschwemmung; "
              "ein Krieg; mitansehen, wie jemand getötet oder schwer verletzt wird; der Tod eines nahestehenden Menschen durch Mord oder Suizid. "
-             "Haben Sie jemals etwas Derartiges erlebt?",
+             "Hast du jemals etwas Derartiges erlebt?",
              "Sometimes things happen to people that are unusually or especially frightening, horrible, or traumatic. For example: "
              "a serious accident or fire; a physical or sexual assault or abuse; an earthquake or flood; a war; seeing someone be killed or seriously injured; "
              "having a loved one die through homicide or suicide. Have you ever experienced this kind of event?",
@@ -115,19 +115,19 @@ PTSD_STEM = ("Manchmal passieren Menschen Dinge, die ungewöhnlich oder besonder
              "внаслідок вбивства чи самогубства. Чи траплялося з вами щось подібне?")
 
 PTSD5 = [
-    ("Hatten Sie Albträume von dem Ereignis oder mussten Sie daran denken, obwohl Sie es nicht wollten?",
+    ("Hattest du Albträume von dem Ereignis oder musstest du daran denken, obwohl du es nicht wolltest?",
      "Had nightmares about the event(s) or thought about the event(s) when you did not want to?",
      "Чи були у вас кошмари про цю подію або думки про неї, коли ви цього не хотіли?"),
-    ("Haben Sie stark versucht, nicht daran zu denken, oder haben Sie Situationen gemieden, die Sie daran erinnern?",
+    ("Hast du stark versucht, nicht daran zu denken, oder hast du Situationen gemieden, die Sie daran erinnern?",
      "Tried hard not to think about the event(s) or went out of your way to avoid situations that reminded you of the event(s)?",
      "Чи намагалися ви сильно не думати про це або уникали ситуацій, які нагадували про подію?"),
-    ("Waren Sie ständig auf der Hut, wachsam oder leicht erschreckbar?",
+    ("Warst du ständig auf der Hut, wachsam oder leicht erschreckbar?",
      "Been constantly on guard, watchful, or easily startled?",
      "Чи були ви постійно напоготові, пильними або легко лякалися?"),
-    ("Fühlten Sie sich abgestumpft oder von Menschen, Tätigkeiten oder Ihrer Umgebung losgelöst?",
+    ("Fühltest du dich abgestumpft oder von Menschen, Tätigkeiten oder Ihrer Umgebung losgelöst?",
      "Felt numb or detached from people, activities, or your surroundings?",
      "Чи відчували ви оніміння або відстороненість від людей, занять чи оточення?"),
-    ("Fühlten Sie sich schuldig oder konnten nicht aufhören, sich selbst oder andere für das Ereignis oder dessen Folgen verantwortlich zu machen?",
+    ("Fühltest du dich schuldig oder konntest nicht aufhören, sich selbst oder andere für das Ereignis oder dessen Folgen verantwortlich zu machen?",
      "Felt guilty or unable to stop blaming yourself or others for the event(s) or any problems the event(s) may have caused?",
      "Чи відчували ви провину або не могли перестати звинувачувати себе чи інших за подію або її наслідки?"),
 ]
@@ -163,15 +163,15 @@ for blk, olds in KEEP.items():
 
 BLOCKS = [
     {'id': 'adhd', 'type': 'asrs', 'color': '#00aeef', 'name': {'de': 'ADHS', 'en': 'ADHD', 'uk': 'СДУГ'},
-     'stem': {'de': 'Bitte beantworten Sie die folgenden Fragen für die letzten 6 Monate.',
+     'stem': {'de': 'Bitte beantworte die folgenden Fragen für die letzten 6 Monate.',
               'en': 'Please answer the following questions about the last 6 months.',
               'uk': 'Дайте відповіді на наведені питання за останні 6 місяців.'}},
     {'id': 'asd', 'type': 'aq10', 'color': '#635e96', 'name': {'de': 'Autismus-Spektrum', 'en': 'Autism spectrum', 'uk': 'Аутистичний спектр'},
-     'stem': {'de': 'Bitte wählen Sie bei jeder Aussage die Antwort, die am besten zu Ihnen passt.',
+     'stem': {'de': 'Bitte wähle bei jeder Aussage die Antwort, die am besten zu dir passt.',
               'en': 'Please choose the answer that best describes you.',
               'uk': 'Оберіть відповідь, яка найкраще вас описує.'}},
     {'id': 'anx', 'type': 'gad7', 'color': '#008ebf', 'name': {'de': 'Angststörung', 'en': 'Anxiety', 'uk': 'Тривожність'},
-     'stem': {'de': 'Wie oft fühlten Sie sich in den letzten 2 Wochen durch die folgenden Probleme beeinträchtigt?',
+     'stem': {'de': 'Wie oft fühltest du dich in den letzten 2 Wochen durch die folgenden Probleme beeinträchtigt?',
               'en': 'Over the last 2 weeks, how often have you been bothered by the following problems?',
               'uk': 'Як часто протягом останніх 2 тижнів вас турбували наведені проблеми?'}},
     {'id': 'ptsd', 'type': 'pcptsd', 'color': '#ec008c', 'name': {'de': 'Trauma / C-PTSD', 'en': 'Trauma / C-PTSD', 'uk': 'Травма / К-ПТСР'}},
@@ -252,7 +252,8 @@ footer a{color:#0079a8;font-weight:600;text-decoration:none;margin:0 8px}
  header{background:#fff;color:#000;border-bottom:2px solid #000}
  .langbar,#bar,.progress,footer{display:none!important}
  details{display:none!important}
- body{font-size:10pt}
+ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .opts label:has(input:checked){background:#333!important;color:#fff!important;border-color:#333!important}
  #results{border:1px solid #000;page-break-before:always}
  tr.q{page-break-inside:avoid}
  .opts label{border:1px solid #999}
@@ -303,9 +304,9 @@ const T = {
  de:{
   tagline:'Screening auf Neurodivergenz · kostenlos · anonym',
   intro:'<strong>47 Fragen, etwa 8 Minuten.</strong> Vier Bereiche nutzen etablierte Kurz-Screener (ASRS, AQ-10, GAD-7, PC-PTSD-5) mit den dort veröffentlichten Auswertregeln. Vier weitere Bereiche sind vorläufig. Das ist keine Diagnose. Deine Antworten bleiben im Browser.',
-  ans:['Nein','Manchmal','Ja'], yes:'Ja', no:'Nein',
+  yes:'Ja', no:'Nein',
   prog:n=>n+' von '+TOTAL+' beantwortet', btn:'Auswertung ansehen',
-  resTitle:'Dein Ergebnis', gate:'Haben Sie jemals etwas Derartiges erlebt?',
+  resTitle:'Dein Ergebnis', gate:'Hast du jemals etwas Derartiges erlebt?',
   lv:{high:'Auffällig',mid:'Grenzbereich',low:'Unauffällig'},
   lvNa:'Nicht zutreffend (kein Trauma berichtet)',
   interpret:{
@@ -313,20 +314,20 @@ const T = {
    aq10:'AQ-10: ab 6 von 10 Punkten wird eine fachliche Abklärung empfohlen (NICE CG142).',
    gad7:'GAD-7: 5-9 leicht, 10-14 mittel, 15-21 schwer.',
    pcptsd:'PC-PTSD-5: ab 4 von 5 gilt der Screen als positiv (VA-Empfehlung).',
-   count:'Vorlaeufige Schwelle: mindestens 60 Prozent der Fragen mit "Ja". Nicht validiert.'
+   count:'Vorläufige Schwelle: mindestens 60 Prozent der Fragen mit "Ja". Nicht validiert.'
   },
   score:(a,b)=>a+' von '+b,
-  warn:'<strong>Das ist keine Diagnose.</strong> Ein Screening zeigt nur eine Richtung. Fuer eine Diagnose brauchst du eine Ärztin, einen Arzt oder eine Psychotherapeutin. Bei akuten Beschwerden: 116117, im Notfall 112.',
+  warn:'<strong>Das ist keine Diagnose.</strong> Ein Screening zeigt nur eine Richtung. Für eine Diagnose brauchst du eine Ärztin, einen Arzt oder eine Psychotherapeutin. Bei akuten Beschwerden: 116117, im Notfall 112.',
   why:'Methode, Quellen und Grenzen',
   whyHead:['Bereich','Instrument','Auswertung','Schwelle'],
   whyIntro:'Die Bereiche ADHS, Autismus, Angst und Trauma verwenden etablierte Screening-Instrumente mit den dort veröffentlichten Auswertregeln. Die deutschen und ukrainischen Fassungen sind eigene Übersetzungen und nicht validiert; verbindlich ist die englische Originalfassung.',
   licenses:'Quellen: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, frei für klinische und Forschungsnutzung, Quellenangabe erforderlich) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; Autism Research Centre, frei für Non-Profit-Nutzung) · GAD-7 (Spitzer et al. 2006; freie Nutzung mit Quellenangabe) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, Public Domain). Die Bereiche Dyslexie, Dyskalkulie, Dyspraxie und Sensorik sind eigene Fragen ohne Validierung.',
-  rights:'<strong>Mit einer offiziellen Diagnose bekommst du Rechte:</strong> Nachteilsausgleich, Schutz vor Kündigung, Hilfsmittel, Therapie über die Krankenkasse. Das gilt für alle in Deutschland, unabhaengig von der Staatsangehoerigkeit.'
+  rights:'<strong>Mit einer offiziellen Diagnose bekommst du Rechte:</strong> Nachteilsausgleich, Schutz vor Kündigung, Hilfsmittel, Therapie über die Krankenkasse. Das gilt für alle in Deutschland, unabhängig von der Staatsangehörigkeit.'
  },
  en:{
   tagline:'Neurodivergence screening · free · anonymous',
   intro:'<strong>47 questions, about 8 minutes.</strong> Four areas use established short screeners (ASRS, AQ-10, GAD-7, PC-PTSD-5) with their published scoring rules. Four more areas are provisional. This is not a diagnosis. Your answers stay in the browser.',
-  ans:['No','Sometimes','Yes'], yes:'Yes', no:'No',
+  yes:'Yes', no:'No',
   prog:n=>n+' of '+TOTAL+' answered', btn:'See result',
   resTitle:'Your result', gate:'Have you ever experienced this kind of event?',
   lv:{high:'Positive screen',mid:'Borderline',low:'Negative'},
@@ -349,7 +350,7 @@ const T = {
  uk:{
   tagline:'Скринінг нейровідмінності · безкоштовно · анонімно',
   intro:'<strong>47 питань, приблизно 8 хвилин.</strong> Чотири сфери використовують відомі короткі скринінги (ASRS, AQ-10, GAD-7, PC-PTSD-5) з їхніми опублікованими правилами підрахунку. Ще чотири сфери попередні. Це не діагноз. Відповіді залишаються у браузері.',
-  ans:['Ні','Іноді','Так'], yes:'Так', no:'Ні',
+  yes:'Так', no:'Ні',
   prog:n=>n+' з '+TOTAL+' відповідей', btn:'Показати результат',
   resTitle:'Твій результат', gate:'Чи траплялося з вами щось подібне?',
   lv:{high:'Позитивний скринінг',mid:'Межова зона',low:'Негативно'},
@@ -467,12 +468,12 @@ function blockResult(b){
  }
  if(b.type==='gad7'){
   let n=0; its.forEach(function(it){ const v=val(it.q); if(v!==null) n+=v; });
-  return {num:n,den:21,cut:10,lv:n>=15?'high':(n>=10?'high':(n>=5?'mid':'low'))};
+  return {num:n,den:21,cut:10,lv:n>=10?'high':(n>=5?'mid':'low')};
  }
  if(b.type==='pcptsd'){
   const gate=its[0];
   const gv=val(gate.q);
-  if(gv===0) return {na:true};
+  if(gv===0) return {num:0,den:5,cut:4,lv:'low',na:true};
   let n=0; its.forEach(function(it){ if(it.gate) return; const v=val(it.q); if(v===1) n++; });
   return {num:n,den:5,cut:4,lv:n>=4?'high':(n>=3?'mid':'low')};
  }
@@ -496,7 +497,7 @@ function update(){
   const r=blockResult(b);
   const div=document.createElement('div'); div.className='res-row';
   if(r.na){
-   div.innerHTML='<div class="res-head"><span>'+esc(b.name[LANG])+'</span><span class="k lvl-low">'+t.lvNa+'</span></div>';
+   div.innerHTML='<div class="res-head"><span>'+esc(b.name[LANG])+'</span><span class="k lvl-low">'+t.score(0,5)+' · '+t.lvNa+'</span></div>';
    list.appendChild(div); return;
   }
   const pct=Math.round((r.num/r.den)*100);
@@ -514,12 +515,17 @@ function update(){
 function whyHtml(t){
  const rows=BLOCKS.map(function(b){
   const its=ITEMS.filter(function(i){return i.b===b.id;});
-  let inst='eigene Fragen', sc='-', cut='-';
-  if(b.type==='asrs'){inst='ASRS-v1.1 Teil A';sc='4 von 6 markiert';cut='4 / 6';}
-  if(b.type==='aq10'){inst='AQ-10';sc='Punkte 0-10';cut='6 / 10';}
-  if(b.type==='gad7'){inst='GAD-7';sc='Summe 0-21';cut='5 / 10 / 15';}
-  if(b.type==='pcptsd'){inst='PC-PTSD-5';sc='Anzahl Ja 0-5';cut='4 / 5';}
-  if(b.type==='count'){sc='mind. 60% Ja';cut='60%';}
+  const W = {
+   de:{own:'eigene Fragen',marked:'4 von 6 markiert',sum:'Summe 0-21',cnt:'Anzahl Ja 0-5',pct:'mind. 60 % Ja',cutpct:'60 %'},
+   en:{own:'own items',marked:'4 of 6 marked',sum:'sum 0-21',cnt:'count of Yes 0-5',pct:'at least 60 % Yes',cutpct:'60 %'},
+   uk:{own:'власні питання',marked:'4 з 6 позначених',sum:'сума 0-21',cnt:'кількість «Так» 0-5',pct:'щонайменше 60 % «Так»',cutpct:'60 %'}
+  }[LANG];
+  let inst=W.own, sc='-', cut='-';
+  if(b.type==='asrs'){inst='ASRS-v1.1';sc=W.marked;cut='4 / 6';}
+  if(b.type==='aq10'){inst='AQ-10';sc=W.sum.replace('0-21','0-10');cut='6 / 10';}
+  if(b.type==='gad7'){inst='GAD-7';sc=W.sum;cut='5 / 10 / 15';}
+  if(b.type==='pcptsd'){inst='PC-PTSD-5';sc=W.cnt;cut='4 / 5';}
+  if(b.type==='count'){sc=W.pct;cut=W.cutpct;}
   return '<tr><td>'+esc(b.name[LANG])+'</td><td>'+inst+'</td><td>'+sc+'</td><td>'+cut+'</td></tr>';
  }).join('');
  return '<p>'+t.whyIntro+'</p><table><thead><tr>'+
