@@ -105,6 +105,7 @@ tr.q.miss{outline:3px solid #e53935;outline-offset:2px;background:#fff5f5}
  <div class="agebox">
   <label for="ageSel" id="ageLabel"></label>
   <select id="ageSel">
+   <option value="" selected id="ageNone"></option>
    <option value="18" id="age18"></option>
    <option value="u18" id="ageU18"></option>
   </select>
@@ -149,7 +150,7 @@ const T = {
   lvNote:'Ein Ergebnis unterhalb der Schwelle schliesst Besonderheiten nicht aus.',
   cutLabel:'Schwelle',
   gadBand:{minimal:'Unauffällig',mild:'Leicht',moderate:'Mittel',severe:'Schwer'},
-  age:{q:'Dein Alter', o18:'18 Jahre oder älter', u18:'unter 18 Jahren',
+  age:{choose:'Bitte wählen', q:'Dein Alter', o18:'18 Jahre oder älter', u18:'unter 18 Jahren',
        warn:'Dieses Screening ist für Erwachsene. ASRS, AQ-10, GAD-7 und PC-PTSD-5 sind nicht für Kinder und Jugendliche validiert. Für Kinder und Jugendliche: Kinder- und Jugendpsychiatrie, Sozialpädiatrisches Zentrum (SPZ) oder die Kinderarztpraxis.'},
   lvNa:'Nicht zutreffend (kein Trauma berichtet)',
   interpret:{
@@ -164,7 +165,7 @@ const T = {
   whyHead:['Bereich','Instrument','Auswertung','Schwelle'],
   whyIntro:'Die Bereiche ADHS, Autismus, Angst und Trauma verwenden etablierte Screening-Instrumente mit den dort veröffentlichten Auswertregeln. Die deutschen und ukrainischen Fassungen sind eigene Übersetzungen und nicht validiert; verbindlich ist die englische Originalfassung. Der Test als Ganzes ist nicht validiert.',
   licenses:'Quellen: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, frei für klinische und Forschungsnutzung, Quellenangabe erforderlich) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; (c) SBC/CA/BA/ARC, Cambridge University; frei für Non-Profit-Nutzung) · GAD-7 (Spitzer et al. 2006; freie Nutzung mit Quellenangabe) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, Public Domain).',
-  rights:'<strong>Eine Diagnose allein gibt keine Rechte.</strong> Ein Grad der Behinderung (GdB) wird separat beantragt und richtet sich nach den funktionellen Einschränkungen. Erst mit Schwerbehinderung (GdB 50) oder Gleichstellung (ab GdB 30) greifen besondere Schutzrechte, etwa Kündigungsschutz und Nachteilsausgleiche. Psychotherapie zahlt die Krankenkasse bei gegebener Indikation und nach Genehmigung. Das gilt für alle in Deutschland, unabhängig von der Staatsangehörigkeit.'
+  rights:'<strong>Eine Diagnose allein gibt keine Rechte.</strong> Ein Grad der Behinderung (GdB) wird separat beantragt und richtet sich nach den funktionellen Einschränkungen. Erst mit Schwerbehinderung (GdB 50) greifen besondere Schutzrechte. Bei GdB 30 oder 40 kann unter bestimmten arbeitsbezogenen Voraussetzungen eine Gleichstellung bei der Bundesagentur für Arbeit beantragt werden; sie vermittelt einzelne arbeitsrechtliche Schutzrechte, aber nicht alle Nachteilsausgleiche einer Schwerbehinderung. Psychotherapie zahlt die Krankenkasse bei gegebener Indikation und nach Genehmigung. Das gilt für alle in Deutschland, unabhängig von der Staatsangehörigkeit.'
  },
  en:{
   tagline:'Screening: ADHD, autism, anxiety, trauma · free · anonymous',
@@ -176,7 +177,7 @@ const T = {
   lvNote:'A result below the threshold does not rule out such traits.',
   cutLabel:'cut-off',
   gadBand:{minimal:'Minimal',mild:'Mild',moderate:'Moderate',severe:'Severe'},
-  age:{q:'Your age', o18:'18 years or older', u18:'under 18',
+  age:{choose:'Please choose', q:'Your age', o18:'18 years or older', u18:'under 18',
        warn:'This screening is for adults. ASRS, AQ-10, GAD-7 and PC-PTSD-5 are not validated for children and adolescents. For children and adolescents: child and adolescent psychiatry, a social paediatric centre (SPZ) or a paediatrician.'},
   lvNa:'Not applicable (no trauma reported)',
   interpret:{
@@ -191,7 +192,7 @@ const T = {
   whyHead:['Area','Instrument','Scoring','Threshold'],
   whyIntro:'The areas ADHD, autism, anxiety and trauma use established screening instruments with their published scoring rules. The German and Ukrainian versions are our own translations and are not validated; the English original is authoritative. The test as a whole is not validated.',
   licenses:'Sources: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, free for clinical and research use with citation) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; (c) SBC/CA/BA/ARC, Cambridge University; free for non-profit use) · GAD-7 (Spitzer et al. 2006; free to use with citation) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, public domain).',
-  rights:'<strong>A diagnosis alone does not give you rights.</strong> A degree of disability (GdB) is applied for separately and depends on functional limitations. Special protections such as dismissal protection and workplace adjustments apply only with severe disability (GdB 50) or equalisation (from GdB 30). Psychotherapy is covered by statutory insurance when medically indicated and approved. This applies to everyone in Germany, regardless of citizenship.'
+  rights:'<strong>A diagnosis alone does not give you rights.</strong> A degree of disability (GdB) is applied for separately and depends on functional limitations. Special protections apply only with severe disability (GdB 50). With GdB 30 or 40 an equalisation can be applied for at the Federal Employment Agency under specific work-related conditions; it grants some employment protections, but not all benefits of severe disability. Psychotherapy is covered by statutory insurance when medically indicated and approved. This applies to everyone in Germany, regardless of citizenship.'
  },
  uk:{
   tagline:'Скринінг: СДУГ, аутизм, тривожність, травма · безкоштовно · анонімно',
@@ -203,7 +204,7 @@ const T = {
   lvNote:'Результат нижче порогу не виключає наявності особливостей.',
   cutLabel:'поріг',
   gadBand:{minimal:'Мінімальна',mild:'Легка',moderate:'Помірна',severe:'Тяжка'},
-  age:{q:'Твій вік', o18:'18 років або більше', u18:'менше 18',
+  age:{choose:'Обери', q:'Твій вік', o18:'18 років або більше', u18:'менше 18',
        warn:'Цей скринінг — для дорослих. ASRS, AQ-10, GAD-7 і PC-PTSD-5 не валідовані для дітей і підлітків. Для дітей і підлітків: дитяча психіатрія, соціально-педіатричний центр (SPZ) або педіатр.'},
   lvNa:'Не стосується (травми не вказано)',
   interpret:{
@@ -218,11 +219,12 @@ const T = {
   whyHead:['Сфера','Інструмент','Підрахунок','Поріг'],
   whyIntro:'Сфери СДУГ, аутизму, тривожності й травми використовують відомі скринінгові інструменти з їхніми опублікованими правилами. Німецька та українська версії — власний переклад і не валідовані; авторитетною є англійська оригінальна версія. Тест у цілому не валідований.',
   licenses:'Джерела: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, вільно для клінічного й дослідницького використання з посиланням) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; (c) SBC/CA/BA/ARC, Cambridge University; вільно для неприбуткового використання) · GAD-7 (Spitzer et al. 2006; вільно з посиланням) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, суспільне надбання).',
-  rights:'<strong>Діагноз сам по собі не дає прав.</strong> Ступінь інвалідності (GdB) оформлюється окремо і залежить від функціональних обмежень. Особливі права, зокрема захист від звільнення й компенсації, виникають лише за тяжкої інвалідності (GdB 50) або зрівняння у правах (від GdB 30). Психотерапію каса оплачує за наявності показань і після погодження. Це стосується всіх у Німеччині незалежно від громадянства.'
+  rights:'<strong>Діагноз сам по собі не дає прав.</strong> Ступінь інвалідності (GdB) оформлюється окремо і залежить від функціональних обмежень. Особливі права виникають лише за тяжкої інвалідності (GdB 50). За GdB 30 або 40 можна за певних умов, що стосуються роботи, подати заяву про зрівняння у правах до Bundesagentur für Arbeit; воно дає окремі трудові гарантії, але не всі пільги тяжкої інвалідності. Психотерапію каса оплачує за наявності показань і після погодження. Це стосується всіх у Німеччині незалежно від громадянства.'
  }
 };
 
 let LANG='de';
+const AUTO={};  // Fragen, die durch das Gate automatisch auf 'Nein' gesetzt wurden
 
 function optsFor(it){
  if(it.scale==='asrs') return [[1,'Nie','Never','Ніколи'],[2,'Selten','Rarely','Рідко'],[3,'Manchmal','Sometimes','Іноді'],[4,'Oft','Often','Часто'],[5,'Sehr oft','Very often','Дуже часто']];
@@ -250,6 +252,7 @@ function render(){
  document.getElementById('resWarn').innerHTML=t.warn;
  document.getElementById('lvNote').textContent=t.lvNote;
  document.getElementById('ageLabel').textContent=t.age.q;
+ document.getElementById('ageNone').textContent=t.age.choose;
  document.getElementById('age18').textContent=t.age.o18;
  document.getElementById('ageU18').textContent=t.age.u18;
  document.getElementById('ageWarn').textContent=t.age.warn;
@@ -272,24 +275,40 @@ function render(){
   if(b.stem) stemTxt=b.stem[LANG]||b.stem.en;
   else if(b.id==='ptsd') stemTxt=its[0][LANG]||its[0].en;
   if(stemTxt){ var sd=document.createElement('div'); sd.className='stem'; sd.textContent=stemTxt; quiz.appendChild(sd); }
-  const tb=document.createElement('table');
-  its.forEach(function(it){
-   const tr=document.createElement('tr'); tr.className='q'; tr.dataset.q=it.q;
-   const opts=optsFor(it);
-   const qtext=it.gate?t.gate:(it[LANG]||it.en);
-   var hintHtml='';
-   if(it.gate && b.stem2) hintHtml='<span class="hint">'+esc(b.stem2[LANG]||b.stem2.en)+'</span>';
-   else if(!it.gate && it['n'+LANG[0]]) hintHtml='<span class="hint">'+esc(it['n'+LANG[0]])+'</span>';
-   tr.innerHTML='<td class="num">'+it.q+'</td><td class="txt">'+esc(qtext)+hintHtml+'</td>'+
-     '<td class="ans"><div class="opts">'+opts.map(function(o){
-       return '<label><input type="radio" name="q'+it.q+'" value="'+o[0]+'"><span>'+esc(LANG==='uk'?o[3]:(LANG==='en'?o[2]:o[1]))+'</span></label>';
-     }).join('')+'</div></td>';
-   tb.appendChild(tr);
-  });
-  quiz.appendChild(tb);
+  function mkTable(list){
+   var tb=document.createElement('table');
+   list.forEach(function(it){
+    const tr=document.createElement('tr'); tr.className='q'; tr.dataset.q=it.q;
+    const opts=optsFor(it);
+    const qtext=it.gate?t.gate:(it[LANG]||it.en);
+    var hintHtml='';
+    if(!it.gate && it['n'+LANG[0]]) hintHtml='<span class="hint">'+esc(it['n'+LANG[0]])+'</span>';
+    tr.innerHTML='<td class="num">'+it.q+'</td><td class="txt">'+esc(qtext)+hintHtml+'</td>'+
+      '<td class="ans"><div class="opts">'+opts.map(function(o){
+        return '<label><input type="radio" name="q'+it.q+'" value="'+o[0]+'"><span>'+esc(LANG==='uk'?o[3]:(LANG==='en'?o[2]:o[1]))+'</span></label>';
+      }).join('')+'</div></td>';
+    tb.appendChild(tr);
+   });
+   return tb;
+  }
+  var gateItem=null, rest=[];
+  its.forEach(function(it){ if(it.gate) gateItem=it; else rest.push(it); });
+  if(gateItem){
+    quiz.appendChild(mkTable([gateItem]));
+    if(b.stem2){ var s2=document.createElement('div'); s2.className='stem'; s2.textContent=b.stem2[LANG]||b.stem2.en; quiz.appendChild(s2); }
+    quiz.appendChild(mkTable(rest));
+  } else {
+    quiz.appendChild(mkTable(its));
+  }
  });
- quiz.querySelectorAll('input[type=radio]').forEach(function(r){ r.addEventListener('change',update); });
+ quiz.querySelectorAll('input[type=radio]').forEach(function(r){
+   r.addEventListener('change',function(ev){
+     var m=/^q(\d+)$/.exec(ev.target.name); if(m) delete AUTO[m[1]];
+     update();
+   });
+ });
  gateUpdate();
+ if(typeof ageChange==='function') ageChange();
 }
 function metaFor(b,t){
  if(b.type==='asrs') return 'ASRS-v1.1: 4/6';
@@ -302,7 +321,8 @@ function metaFor(b,t){
 function gateUpdate(){
  const g=ITEMS.filter(function(i){return i.gate;})[0];
  const el=document.querySelector('input[name="q'+g.q+'"]:checked');
- const no=!!el && parseInt(el.value,10)===0;
+ if(!el) return;  // Gate noch nicht beantwortet (z. B. direkt nach Sprachwechsel)
+ const no=parseInt(el.value,10)===0;
  ITEMS.filter(function(i){return i.b==='ptsd'&&!i.gate;}).forEach(function(it){
    const tr=document.querySelector('tr[data-q="'+it.q+'"]');
    if(!tr) return;
@@ -310,10 +330,10 @@ function gateUpdate(){
    tr.querySelectorAll('input').forEach(function(inp){ inp.disabled=no; });
    if(no){
      const r0=tr.querySelector('input[value="0"]');
-     if(r0 && !tr.querySelector('input:checked')){ r0.checked=true; tr.dataset.auto='1'; }
-   } else if(tr.dataset.auto==='1'){
+     if(r0 && !tr.querySelector('input:checked')){ r0.checked=true; AUTO[it.q]=1; }
+   } else if(AUTO[it.q]){
      tr.querySelectorAll('input').forEach(function(inp){ inp.checked=false; });
-     delete tr.dataset.auto;
+     delete AUTO[it.q];
    }
  });
 }
@@ -344,25 +364,26 @@ function blockResult(b){
 }
 
 function ageUnder18(){ return document.getElementById('ageSel').value==='u18'; }
+function ageChosen(){ return document.getElementById('ageSel').value!==''; }
 function ageChange(){
- var u=ageUnder18();
- document.getElementById('quiz').style.display=u?'none':'';
- document.getElementById('ageWarn').style.display=u?'block':'none';
- if(u){ document.getElementById('results').classList.remove('on'); }
- else { update(); }
+ var v=document.getElementById('ageSel').value;
+ document.getElementById('quiz').style.display=(v==='18')?'':'none';
+ document.getElementById('ageWarn').style.display=(v==='u18')?'block':'none';
+ document.getElementById('results').classList.remove('on');
+ if(v==='18') update();
 }
 function subFor(b,r){
  return T[LANG].interpret[b.type];
 }
 function update(){
  const t=T[LANG];
- if(ageUnder18()){ document.getElementById('results').classList.remove('on'); return; }
+ const n0=answeredCount();
+ document.getElementById('progText').innerHTML='<b>'+n0+'</b>/'+TOTAL+' · '+t.prog(n0);
+ const btn0=document.getElementById('bar'); btn0.textContent=t.btn; btn0.disabled=(!ageChosen()||ageUnder18());
+ if(!ageChosen()||ageUnder18()){ document.getElementById('results').classList.remove('on'); return; }
  gateUpdate();
- const n=answeredCount();
- document.getElementById('progText').innerHTML='<b>'+n+'</b>/'+TOTAL+' · '+t.prog(n);
- const btn=document.getElementById('bar'); btn.disabled=false; btn.textContent=t.btn;
  const res=document.getElementById('results');
- if(n<TOTAL){ res.classList.remove('on'); return; }
+ if(n0<TOTAL){ res.classList.remove('on'); return; }
 
  const list=document.getElementById('resList'); list.innerHTML='';
  BLOCKS.forEach(function(b){
@@ -374,7 +395,7 @@ function update(){
   }
   var label=(b.type==='gad7'&&r.band)?(t.gadBand[r.band]||t.gadBand.minimal)
             :((b.levels&&b.levels[r.lv])?(b.levels[r.lv][LANG]||b.levels[r.lv].en):t.lv[r.lv]);
-  var cutTxt=(b.type==='count')?'':' · '+t.cutLabel+' '+r.cut;
+  var cutTxt=(b.type==='gad7')?(' · '+t.cutLabel+' 5 / 10 / 15'):('' + ' · '+t.cutLabel+' '+r.cut);
   div.innerHTML='<div class="res-head"><span>'+esc(b.name[LANG])+'</span>'+
     '<span class="k lvl-'+r.lv+'">'+esc(label)+' · '+t.score(r.num,r.den)+cutTxt+'</span></div>'+
     '<div class="res-sub">'+esc(subFor(b,r))+'</div>';
