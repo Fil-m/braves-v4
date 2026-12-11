@@ -1,27 +1,9 @@
 # -*- coding: utf-8 -*-
-"""v6: 4 validierte Screener (ASRS Part A, AQ-10, GAD-7, PC-PTSD-5)
-+ 4 vorläufige Bereiche (Dyslexie, Dyskalkulie, Dyspraxie, Sensorik).
-Erzeugt index.html. Quelle der vorläufigen Items: bisheriges index.html (QS)."""
+"""Vier validierte Screener: ASRS-v1.1 Part A, AQ-10, GAD-7, PC-PTSD-5.
+Erzeugt index.html (29 Items, DE/EN/UK)."""
 import re, json, os
 
 SRC = 'index.html'
-
-# ---------- vorläufige Items: Cache bevorzugen ----------
-CACHE = 'assets/items_provisional.json'
-if os.path.exists(CACHE):
-    OLD = json.load(open(CACHE, encoding='utf-8'))
-else:
-    raw = open(SRC, encoding='utf-8').read()
-    m = re.search(r'const QS = (\[.*?\]);\s*\n', raw, re.S)
-    OLD = json.loads(m.group(1))
-    json.dump(OLD, open(CACHE, 'w', encoding='utf-8'), ensure_ascii=False)
-by_q = {o['q']: o for o in OLD}
-KEEP = {  # alte Nummern -> neuer Block
-    'dys':  [11, 12, 13, 14, 15],
-    'disc': [16, 17, 18, 19, 20],
-    'dcd':  [21, 22, 23, 24],
-    'sen':  [37, 38, 39, 40],
-}
 
 # ---------- validierte Instrumente ----------
 # Antwortskalen
@@ -49,15 +31,15 @@ ASRS = [
     ("Wie oft vergisst du Termine oder Verpflichtungen?",
      "How often do you have problems remembering appointments or obligations?",
      "Як часто ви забуваєте про зустрічі або зобов'язання?", True),
-    ("Wie oft passiert es dir in einem Gespräch, dass du die Sätze anderer beendest, bevor sie selbst fertig sind?",
-     "When you're in a conversation, how often do you find yourself finishing the sentences of the people you are talking to, before they can finish them themselves?",
-     "Як часто в розмові ви закінчуєте речення співрозмовника, перш ніж він встиг це зробити сам?", False),
-    ("Wie oft fällt es dir schwer abzuwarten, bis du an der Reihe bist?",
-     "How often do you have difficulty waiting your turn in situations when turn taking is required?",
-     "Як часто вам важко дочекатися своєї черги, коли треба дотримуватися черговості?", False),
-    ("Wie oft unterbrichst du andere, wenn diese beschäftigt sind?",
-     "How often do you interrupt others when they are busy?",
-     "Як часто ви перебиваєте інших, коли вони зайняті?", False),
+    ("Wenn du eine Aufgabe hast, die viel Nachdenken verlangt, wie oft vermeidest du sie oder schiebst du den Anfang auf?",
+     "When you have a task that requires a lot of thought, how often do you avoid or delay getting started?",
+     "Коли завдання потребує багато думати, як часто ти уникаєш його або відкладаєш початок?", False),
+    ("Wie oft zappelst du mit Händen oder Füßen oder rutschst herum, wenn du längere Zeit sitzen musst?",
+     "How often do you fidget or squirm with your hands or feet when you have to sit down for a long time?",
+     "Як часто ти крутишся, соваєшся або рухаєш руками чи ногами, коли треба довго сидіти?", False),
+    ("Wie oft fühlst du dich übermäßig aktiv und getrieben, Dinge zu tun, als ob ein Motor dich antreibt?",
+     "How often do you feel overly active and compelled to do things, like you were driven by a motor?",
+     "Як часто ти відчуваєш надмірну активність і ніби тебе жене мотор?", False),
 ]
 
 AQ10 = [
@@ -153,14 +135,6 @@ for de, en, uk in PTSD5:
     n += 1
     items.append({'q': n, 'b': 'ptsd', 'de': de, 'en': en, 'uk': uk, 'scale': 'yesno'})
 
-for blk, olds in KEEP.items():
-    for o in olds:
-        n += 1
-        src = by_q[o]
-        items.append({'q': n, 'b': blk, 'de': src['de'], 'en': src['en'], 'uk': src['uk'],
-                      'nd': src.get('nd', ''), 'ne': src.get('ne', ''), 'nu': src.get('nu', ''),
-                      'scale': 'prov'})
-
 BLOCKS = [
     {'id': 'adhd', 'type': 'asrs', 'color': '#00aeef', 'name': {'de': 'ADHS', 'en': 'ADHD', 'uk': 'СДУГ'},
      'stem': {'de': 'Bitte beantworte die folgenden Fragen für die letzten 6 Monate.',
@@ -177,10 +151,6 @@ BLOCKS = [
               'uk': 'Як часто протягом останніх 2 тижнів вас турбували наведені проблеми?'}},
     {'id': 'ptsd', 'type': 'pcptsd', 'color': '#ec008c', 'name': {'de': 'Trauma / PTBS', 'en': 'Trauma / PTSD', 'uk': 'Травма / ПТСР'},
      'stem2': {'de': 'In den letzten 4 Wochen:', 'en': 'In the past month:', 'uk': 'Протягом останнього місяця:'}},
-    {'id': 'dys', 'type': 'count', 'color': '#8a73b3', 'name': {'de': 'Dyslexie (vorläufig)', 'en': 'Dyslexia (provisional)', 'uk': 'Дислексія (попередньо)'}},
-    {'id': 'disc', 'type': 'count', 'color': '#f6921e', 'name': {'de': 'Dyskalkulie (vorläufig)', 'en': 'Dyscalculia (provisional)', 'uk': 'Дискалькулія (попередньо)'}},
-    {'id': 'dcd', 'type': 'count', 'color': '#f26522', 'name': {'de': 'Dyspraxie (vorläufig)', 'en': 'Dyspraxia (provisional)', 'uk': 'Диспраксія (попередньо)'}},
-    {'id': 'sen', 'type': 'count', 'color': '#00a3a3', 'name': {'de': 'Sensorik (vorläufig)', 'en': 'Sensory (provisional)', 'uk': 'Сенсорна обробка (попередньо)'}},
 ]
 
 DATA = json.dumps({'items': items, 'blocks': BLOCKS}, ensure_ascii=False, separators=(',', ':'))
@@ -192,7 +162,7 @@ HTML = r"""<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Infinity Braves - Screening</title>
-<meta name="description" content="Kostenloses anonymes Screening in drei Sprachen: ADHS (ASRS), Autismus (AQ-10), Angst (GAD-7), Trauma (PC-PTSD-5) und vier vorläufige Bereiche.">
+<meta name="description" content="Kostenloses anonymes Screening in drei Sprachen: ADHS (ASRS-v1.1 Teil A), Autismus (AQ-10), Angst (GAD-7), Trauma (PC-PTSD-5).">
 <link rel="stylesheet" href="assets/fonts.css">
 <style>
 :root{--navy:#1a2b3c;--red:#e53935;--amber:#f9a825;--green:#43a047;--bg:#fdfdfd;--grey:#5d6b7a;--line:#e3e7ec}
@@ -328,8 +298,8 @@ const TOTAL = ITEMS.length;
 
 const T = {
  de:{
-  tagline:'Screening auf Neurodivergenz · kostenlos · anonym',
-  intro:'<strong>47 Fragen, etwa 8 Minuten.</strong> Vier Bereiche nutzen etablierte Kurz-Screener (ASRS, AQ-10, GAD-7, PC-PTSD-5) mit den dort veröffentlichten Auswertregeln. Vier weitere Bereiche sind vorläufig. Das ist keine Diagnose. Deine Antworten bleiben im Browser.',
+  tagline:'Screening: ADHS, Autismus, Angst, Trauma · kostenlos · anonym',
+  intro:'<strong>29 Fragen, etwa 5 Minuten.</strong> Vier etablierte Kurz-Screener mit den dort veröffentlichten Auswertregeln: ASRS-v1.1 (Teil A), AQ-10, GAD-7, PC-PTSD-5. Das ist keine Diagnose. Deine Antworten bleiben im Browser.',
   yes:'Ja', no:'Nein',
   prog:n=>n+' von '+TOTAL+' beantwortet', btn:'Auswertung ansehen',
   resTitle:'Dein Ergebnis', gate:'Hast du jemals etwas Derartiges erlebt?',
@@ -346,18 +316,17 @@ const T = {
    gad7:'GAD-7: 5-9 leicht, 10-14 mittel, 15-21 schwer.',
    pcptsd:'PC-PTSD-5: ab 4 von 5 gilt der Screen als positiv (VA-Empfehlung). Er bildet PTBS nach DSM-5 ab, nicht die komplexe PTBS (ICD-11).',
   },
-  asrsMidNote:'Die Stufe 2-3 ist unsere eigene Einordnung, nicht Teil der ASRS-Regel.',
   score:(a,b)=>a+' von '+b,
   warn:'<strong>Das ist keine Diagnose.</strong> Ein Screening zeigt nur eine Richtung. Für eine Diagnose brauchst du eine Ärztin, einen Arzt oder eine Psychotherapeutin. Bei akuten Beschwerden: 116117, im Notfall 112.',
   why:'Methode, Quellen und Grenzen',
   whyHead:['Bereich','Instrument','Auswertung','Schwelle'],
   whyIntro:'Die Bereiche ADHS, Autismus, Angst und Trauma verwenden etablierte Screening-Instrumente mit den dort veröffentlichten Auswertregeln. Die deutschen und ukrainischen Fassungen sind eigene Übersetzungen und nicht validiert; verbindlich ist die englische Originalfassung. Der Test als Ganzes ist nicht validiert.',
-  licenses:'Quellen: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, frei für klinische und Forschungsnutzung, Quellenangabe erforderlich) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; (c) SBC/CA/BA/ARC, Cambridge University; frei für Non-Profit-Nutzung) · GAD-7 (Spitzer et al. 2006; freie Nutzung mit Quellenangabe) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, Public Domain). Die Bereiche Dyslexie, Dyskalkulie, Dyspraxie und Sensorik sind eigene Fragen ohne Validierung.',
+  licenses:'Quellen: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, frei für klinische und Forschungsnutzung, Quellenangabe erforderlich) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; (c) SBC/CA/BA/ARC, Cambridge University; frei für Non-Profit-Nutzung) · GAD-7 (Spitzer et al. 2006; freie Nutzung mit Quellenangabe) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, Public Domain).',
   rights:'<strong>Eine Diagnose allein gibt keine Rechte.</strong> Ein Grad der Behinderung (GdB) wird separat beantragt und richtet sich nach den funktionellen Einschränkungen. Erst mit Schwerbehinderung (GdB 50) oder Gleichstellung (ab GdB 30) greifen besondere Schutzrechte, etwa Kündigungsschutz und Nachteilsausgleiche. Psychotherapie zahlt die Krankenkasse bei gegebener Indikation und nach Genehmigung. Das gilt für alle in Deutschland, unabhängig von der Staatsangehörigkeit.'
  },
  en:{
-  tagline:'Neurodivergence screening · free · anonymous',
-  intro:'<strong>47 questions, about 8 minutes.</strong> Four areas use established short screeners (ASRS, AQ-10, GAD-7, PC-PTSD-5) with their published scoring rules. Four more areas are provisional. This is not a diagnosis. Your answers stay in the browser.',
+  tagline:'Screening: ADHD, autism, anxiety, trauma · free · anonymous',
+  intro:'<strong>29 questions, about 5 minutes.</strong> Four established short screeners with their published scoring rules: ASRS-v1.1 (Part A), AQ-10, GAD-7, PC-PTSD-5. This is not a diagnosis. Your answers stay in the browser.',
   yes:'Yes', no:'No',
   prog:n=>n+' of '+TOTAL+' answered', btn:'See result',
   resTitle:'Your result', gate:'Have you ever experienced this kind of event?',
@@ -374,18 +343,17 @@ const T = {
    gad7:'GAD-7: 5-9 mild, 10-14 moderate, 15-21 severe.',
    pcptsd:'PC-PTSD-5: 4 or more of 5 is a positive screen (VA recommendation). It covers PTSD according to DSM-5, not complex PTSD (ICD-11).',
   },
-  asrsMidNote:'The 2-3 band is our own reading, not part of the ASRS rule.',
   score:(a,b)=>a+' of '+b,
   warn:'<strong>This is not a diagnosis.</strong> A screening only shows a direction. For a diagnosis you need a doctor or a psychotherapist. In acute distress call 116117, in an emergency 112.',
   why:'Method, sources and limits',
   whyHead:['Area','Instrument','Scoring','Threshold'],
   whyIntro:'The areas ADHD, autism, anxiety and trauma use established screening instruments with their published scoring rules. The German and Ukrainian versions are our own translations and are not validated; the English original is authoritative. The test as a whole is not validated.',
-  licenses:'Sources: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, free for clinical and research use with citation) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; (c) SBC/CA/BA/ARC, Cambridge University; free for non-profit use) · GAD-7 (Spitzer et al. 2006; free to use with citation) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, public domain). Dyslexia, dyscalculia, dyspraxia and sensory items are our own, not validated.',
+  licenses:'Sources: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, free for clinical and research use with citation) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; (c) SBC/CA/BA/ARC, Cambridge University; free for non-profit use) · GAD-7 (Spitzer et al. 2006; free to use with citation) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, public domain).',
   rights:'<strong>A diagnosis alone does not give you rights.</strong> A degree of disability (GdB) is applied for separately and depends on functional limitations. Special protections such as dismissal protection and workplace adjustments apply only with severe disability (GdB 50) or equalisation (from GdB 30). Psychotherapy is covered by statutory insurance when medically indicated and approved. This applies to everyone in Germany, regardless of citizenship.'
  },
  uk:{
-  tagline:'Скринінг нейровідмінності · безкоштовно · анонімно',
-  intro:'<strong>47 питань, приблизно 8 хвилин.</strong> Чотири сфери використовують відомі короткі скринінги (ASRS, AQ-10, GAD-7, PC-PTSD-5) з їхніми опублікованими правилами підрахунку. Ще чотири сфери попередні. Це не діагноз. Відповіді залишаються у браузері.',
+  tagline:'Скринінг: СДУГ, аутизм, тривожність, травма · безкоштовно · анонімно',
+  intro:'<strong>29 питань, приблизно 5 хвилин.</strong> Чотири відомі короткі скринінги з їхніми опублікованими правилами підрахунку: ASRS-v1.1 (частина A), AQ-10, GAD-7, PC-PTSD-5. Це не діагноз. Відповіді залишаються у браузері.',
   yes:'Так', no:'Ні',
   prog:n=>n+' з '+TOTAL+' відповідей', btn:'Показати результат',
   resTitle:'Твій результат', gate:'Чи траплялося з вами щось подібне?',
@@ -402,13 +370,12 @@ const T = {
    gad7:'GAD-7: 5-9 легка, 10-14 помірна, 15-21 тяжка тривожність.',
    pcptsd:'PC-PTSD-5: від 4 з 5 — позитивний скринінг (рекомендація VA). Він охоплює ПТСР за DSM-5, а не комплексний ПТСР (ICD-11).',
   },
-  asrsMidNote:'Смуга 2-3 — наше власне трактування, не частина правила ASRS.',
   score:(a,b)=>a+' з '+b,
   warn:'<strong>Це не діагноз.</strong> Скринінг показує лише напрямок. Для діагнозу потрібен лікар або психотерапевт. При гострих станах: 116117, у невідкладному випадку 112.',
   why:'Метод, джерела та межі',
   whyHead:['Сфера','Інструмент','Підрахунок','Поріг'],
   whyIntro:'Сфери СДУГ, аутизму, тривожності й травми використовують відомі скринінгові інструменти з їхніми опублікованими правилами. Німецька та українська версії — власний переклад і не валідовані; авторитетною є англійська оригінальна версія. Тест у цілому не валідований.',
-  licenses:'Джерела: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, вільно для клінічного й дослідницького використання з посиланням) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; (c) SBC/CA/BA/ARC, Cambridge University; вільно для неприбуткового використання) · GAD-7 (Spitzer et al. 2006; вільно з посиланням) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, суспільне надбання). Дислексія, дискалькулія, диспраксія й сенсорика — власні питання без валідації.',
+  licenses:'Джерела: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, вільно для клінічного й дослідницького використання з посиланням) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; (c) SBC/CA/BA/ARC, Cambridge University; вільно для неприбуткового використання) · GAD-7 (Spitzer et al. 2006; вільно з посиланням) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, суспільне надбання).',
   rights:'<strong>Діагноз сам по собі не дає прав.</strong> Ступінь інвалідності (GdB) оформлюється окремо і залежить від функціональних обмежень. Особливі права, зокрема захист від звільнення й компенсації, виникають лише за тяжкої інвалідності (GdB 50) або зрівняння у правах (від GdB 30). Психотерапію каса оплачує за наявності показань і після погодження. Це стосується всіх у Німеччині незалежно від громадянства.'
  }
 };
@@ -513,13 +480,13 @@ function blockResult(b){
  const its=ITEMS.filter(function(i){return i.b===b.id;});
  if(b.type==='asrs'){
   let n=0; its.forEach(function(it){ const v=val(it.q); if(v&&it.shade.indexOf(v)>=0) n++; });
-  return {num:n,den:6,cut:4,lv:n>=4?'high':(n>=2?'mid':'low')};
+  return {num:n,den:6,cut:4,lv:n>=4?'high':'low'};
  }
  if(b.type==='aq10'){
   let n=0; its.forEach(function(it){ const v=val(it.q); if(v===null) return;
     const pos = it.rev>0 ? (v<=2) : (v>=3);
     if(pos) n++; });
-  return {num:n,den:10,cut:6,lv:n>=6?'high':(n>=4?'mid':'low')};
+  return {num:n,den:10,cut:6,lv:n>=6?'high':'low'};
  }
  if(b.type==='gad7'){
   let n=0; its.forEach(function(it){ const v=val(it.q); if(v!==null) n+=v; });
@@ -530,7 +497,7 @@ function blockResult(b){
   const gv=val(gate.q);
   if(gv===0) return {num:0,den:5,cut:4,lv:'low',na:true};
   let n=0; its.forEach(function(it){ if(it.gate) return; const v=val(it.q); if(v===1) n++; });
-  return {num:n,den:5,cut:4,lv:n>=4?'high':(n>=3?'mid':'low')};
+  return {num:n,den:5,cut:4,lv:n>=4?'high':'low'};
  }
  let y=0,s=0;
  its.forEach(function(it){ const v=val(it.q); if(v===3)y++; else if(v===2)s++; });
@@ -547,7 +514,6 @@ function ageChange(){
  else { update(); }
 }
 function subFor(b,r){
- if(b.type==='asrs') return T[LANG].interpret.asrs+' '+T[LANG].asrsMidNote;
  if(b.type!=='count') return T[LANG].interpret[b.type];
  var need=Math.ceil(r.den*0.6);
  if(LANG==='uk') return 'Попередній поріг: '+need+' з '+r.den+'. Не валідовано.';

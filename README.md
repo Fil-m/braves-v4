@@ -1,7 +1,7 @@
 # Infinity Braves — Screening
 
 Eine Seite, drei Sprachen (Deutsch, English, Українська). Kostenlos, anonym, ohne Speicherung.
-**47 Fragen, 8 Bereiche.**
+**29 Fragen, 4 Bereiche.**
 
 Live: https://fil-m.github.io/braves-v4/
 
@@ -13,14 +13,10 @@ Live: https://fil-m.github.io/braves-v4/
 | Autismus-Spektrum | 10 | AQ-10 (Allison et al. 2012, NICE CG142) | 6 von 10 Punkten |
 | Angststörung | 7 | GAD-7 (Spitzer et al. 2006) | 5-9 leicht, 10-14 mittel, 15-21 schwer |
 | Trauma / PTBS | 1 + 5 | PC-PTSD-5 (Prins et al. 2015, VA), Zeitfenster letzte 4 Wochen | 4 von 5 "Ja" |
-| Dyslexie | 5 | eigene Fragen | vorläufig: 3 von 5 |
-| Dyskalkulie | 5 | eigene Fragen | vorläufig: 3 von 5 |
-| Dyspraxie | 4 | eigene Fragen | vorläufig: 3 von 4 |
-| Sensorik | 4 | eigene Fragen | vorläufig: 3 von 4 |
 
 PC-PTSD-5 bildet PTBS nach DSM-5 ab, nicht die komplexe PTBS (ICD-11) - das steht auch im Ergebnis.
 
-Die ersten vier Bereiche verwenden die Originalinstrumente (englischer Wortlaut) mit den dort
+Alle vier Bereiche verwenden die Originalinstrumente (englischer Wortlaut) mit den dort
 veröffentlichten Auswertregeln. Die deutschen und ukrainischen Fassungen sind eigene Übersetzungen
 und **nicht validiert**; verbindlich ist das englische Original.
 
@@ -49,8 +45,7 @@ Jedes Instrument behaelt seine eigene Logik:
 - **AQ-10**: 1 Punkt fuer "stimme zu" bei 1, 7, 8, 10 und fuer "stimme nicht zu" bei 2, 3, 4, 5, 6, 9; ab 6 Abklärung.
 - **GAD-7**: Summe 0-21.
 - **PC-PTSD-5**: Eingangsfrage; bei "Nein" wird der Block nicht gewertet. Ab 4 von 5 positiv.
-- **Eigene Bereiche**: 3 von 5 bzw. 3 von 4 "Ja" (die real möglichen Werte; die Anzeige nennt
-  die konkrete Zahl, nicht "60 Prozent"), ausdrücklich als vorläufig markiert.
+
 
 Die Ergebnisse zeigen Punkte, Schwelle und eine Stufe - keine prozentualen Balken, weil ein
 Prozentwert bei diesen Instrumenten keine Schwere oder Wahrscheinlichkeit bedeutet. Ein Ergebnis
@@ -78,5 +73,4 @@ python -m http.server 8765
 2. Bei einem Teil liegt spaeter eine klinische Diagnose vor.
 3. Sensitivität und Spezifität berechnen, Schwellen der eigenen Bereiche verschieben.
 
-Bis dahin sind die eigenen Bereiche ausdrücklich als vorläufig gekennzeichnet — auf der Seite
-selbst und im Ergebnis.
+
