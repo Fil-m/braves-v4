@@ -49,10 +49,10 @@ ASRS = [
     ("Wie oft vergisst du Termine oder Verpflichtungen?",
      "How often do you have problems remembering appointments or obligations?",
      "Як часто ви забуваєте про зустрічі або зобов'язання?", True),
-    ("Wie oft passiert es dir in einem Gespräch, dass Sie die Sätze anderer beenden, bevor sie selbst fertig sind?",
+    ("Wie oft passiert es dir in einem Gespräch, dass du die Sätze anderer beendest, bevor sie selbst fertig sind?",
      "When you're in a conversation, how often do you find yourself finishing the sentences of the people you are talking to, before they can finish them themselves?",
      "Як часто в розмові ви закінчуєте речення співрозмовника, перш ніж він встиг це зробити сам?", False),
-    ("Wie oft fällt es dir schwer abzuwarten, bis Sie an der Reihe sind?",
+    ("Wie oft fällt es dir schwer abzuwarten, bis du an der Reihe bist?",
      "How often do you have difficulty waiting your turn in situations when turn taking is required?",
      "Як часто вам важко дочекатися своєї черги, коли треба дотримуватися черговості?", False),
     ("Wie oft unterbrichst du andere, wenn diese beschäftigt sind?",
@@ -118,7 +118,7 @@ PTSD5 = [
     ("Hattest du Albträume von dem Ereignis oder musstest du daran denken, obwohl du es nicht wolltest?",
      "Had nightmares about the event(s) or thought about the event(s) when you did not want to?",
      "Чи були у вас кошмари про цю подію або думки про неї, коли ви цього не хотіли?"),
-    ("Hast du stark versucht, nicht daran zu denken, oder hast du Situationen gemieden, die Sie daran erinnern?",
+    ("Hast du stark versucht, nicht daran zu denken, oder hast du Situationen gemieden, die dich daran erinnern?",
      "Tried hard not to think about the event(s) or went out of your way to avoid situations that reminded you of the event(s)?",
      "Чи намагалися ви сильно не думати про це або уникали ситуацій, які нагадували про подію?"),
     ("Warst du ständig auf der Hut, wachsam oder leicht erschreckbar?",
@@ -217,8 +217,7 @@ td.ans{width:300px;padding:8px 0;vertical-align:top}
 .opts{display:flex;gap:3px}
 .opts label{flex:1;text-align:center;border:1px solid var(--line);border-radius:6px;padding:6px 2px;font-size:.72rem;line-height:1.15;cursor:pointer;background:#fff}
 .opts input{position:absolute;opacity:0;pointer-events:none}
-.opts label:has(input:checked){background:var(--navy);color:#fff;border-color:var(--navy)}
-.opts label:has(input:checked){background:#3d5a73}
+.opts label:has(input:checked){background:#3d5a73;color:#fff;border-color:#3d5a73}
 tr.q.off{opacity:.35;pointer-events:none}
 .progress{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 16px;font-size:.85rem;color:var(--grey);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .progress b{color:var(--navy)}
