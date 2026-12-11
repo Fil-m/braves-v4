@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infinity Braves - Screening Neurodivergenz</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+:root{
+ --cyan:#00aeef; --magenta:#ec008c; --orange:#f6921e; --purple:#635e96;
+ --navy:#1a2b3c; --red:#e53935; --green:#43a047; --amber:#f9a825;
+ --bg:#fdfdfd; --grey:#5d6b7a; --line:#e3e7ec;
+ --adhd:#00aeef; --asd:#635e96; --dys:#8a73b3; --disc:#f6921e; --dcd:#f26522;
+ --ptsd:#ec008c; --anx:#008ebf; --ocd:#4d4d4d; --sen:#00a3a3;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#222;font-family:'Outfit',-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.45}
+header{background:linear-gradient(135deg,#00aeef,#635e96,#ec008c);color:#fff;padding:18px 16px}
+.wrap{max-width:900px;margin:0 auto}
+header h1{margin:0;font-size:1.3rem;letter-spacing:.16em;font-weight:900}
+header p{margin:4px 0 0;font-size:.9rem;opacity:.92}
+.langbar{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.langbar button{cursor:pointer;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff;
+ font:inherit;font-size:.85rem;font-weight:600;padding:5px 14px;border-radius:20px}
+.langbar button.on{background:#fff;color:var(--navy);border-color:#fff}
+main{padding:18px 16px 40px}
+.intro{background:#f5f7fa;border-left:4px solid var(--cyan);border-radius:10px;padding:12px 14px;margin:16px 0;font-size:.95rem}
+.intro strong{color:var(--navy)}
+h2.sec{font-size:.95rem;text-transform:uppercase;letter-spacing:.06em;margin:26px 0 8px;padding:6px 10px;border-radius:6px;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+tr.q{border-bottom:1px solid var(--line)}
+td.num{width:34px;color:var(--grey);font-size:.85rem;vertical-align:top;padding:10px 0}
+td.txt{padding:10px 8px 10px 0;vertical-align:top}
+td.txt .hint{display:block;color:var(--grey);font-size:.83rem;margin-top:2px}
+td.ans{width:230px;padding:8px 0;vertical-align:top}
+.opts{display:flex;gap:4px}
+.opts label{flex:1;text-align:center;border:1px solid var(--line);border-radius:6px;padding:6px 2px;font-size:.8rem;cursor:pointer;background:#fff}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts input:checked + span{color:#fff}
+.opts label:has(input:checked){border-color:transparent}
+.opts label:has(input[value="1"]:checked){background:#78909c}
+.opts label:has(input[value="2"]:checked){background:var(--amber)}
+.opts label:has(input[value="3"]:checked){background:var(--red)}
+.progress{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 16px;
+ font-size:.85rem;color:var(--grey);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.progress b{color:var(--navy)}
+button.main{border:0;border-radius:22px;padding:10px 20px;font:inherit;font-weight:700;color:#fff;
+ background:linear-gradient(135deg,#00aeef,#635e96);cursor:pointer}
+button.main[disabled]{opacity:.45;cursor:default}
+#results{display:none;margin-top:26px;border:1px solid var(--line);border-radius:14px;padding:18px}
+#results.on{display:block}
+.res-row{margin:10px 0}
+.res-head{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
+.res-head span.k{font-weight:700}
+.track{height:9px;background:#eceff1;border-radius:5px;overflow:hidden;margin-top:4px}
+.fill{height:100%;width:0;border-radius:5px;transition:width .5s}
+.lvl-high{color:var(--red)} .lvl-mid{color:#b26a00} .lvl-low{color:#2e7d32}
+.warnbox{border:2px solid var(--navy);border-radius:10px;padding:10px 12px;margin:16px 0;font-size:.9rem}
+details{margin:18px 0;font-size:.9rem}
+summary{cursor:pointer;font-weight:700;color:var(--navy)}
+details table{font-size:.82rem;margin-top:8px}
+details td,details th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+footer{border-top:1px solid var(--line);padding:16px;text-align:center;font-size:.85rem;color:var(--grey)}
+footer a{color:#0079a8;font-weight:600;text-decoration:none;margin:0 8px}
+@media print{
+ header{background:#fff;color:#000;border-bottom:2px solid #000}
+ .langbar,#bar,.progress,details,footer{display:none!important}
+ body{font-size:10pt}
+ #results{border:1px solid #000;page-break-before:always}
+ tr.q{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <h1>INFINITY BRAVES</h1>
+ <p id="tagline"></p>
+ <div class="langbar" id="langbar">
+  <button data-lang="de">Deutsch</button>
+  <button data-lang="en">English</button>
+  <button data-lang="uk">Українська</button>
+ </div>
+</div></header>
+
+<main class="wrap">
+ <div class="intro" id="intro"></div>
+ <div id="quiz"></div>
+
+ <div id="results">
+  <h2 style="margin:0 0 4px;font-size:1.05rem" id="resTitle"></h2>
+  <div id="resList"></div>
+  <div class="warnbox" id="resWarn"></div>
+  <div id="resRights"></div>
+  <details id="whyBox">
+   <summary id="whyTitle"></summary>
+   <div id="whyBody"></div>
+  </details>
+ </div>
+</main>
+
+<div class="progress"><span id="progText"></span><button class="main" id="bar" disabled></button></div>
+
+<footer>
+ <a href="impressum.html">Impressum</a> ·
+ <a href="impressum.html#datenschutz">Datenschutz</a> ·
+ <a href="impressum.html#privacy">Privacy</a>
+</footer>
+
+<script>
+const QS = [
+{
+"q": 1,
+"de": "Viele Projekte gestartet, selten fertiggestellt?",
+"en": "Start many things, rarely finish?",
+"uk": "Починаєш багато справ, але рідко доводиш до кінця?",
+"nd": "Projekte, Kurse, Ideen — Begeisterung da, Abschluss selten",
+"ne": "projects, courses, ideas — enthusiasm yes, completion rarely",
+"nu": "проекти, курси, ідеї — ентузіазм є, фінал рідко"
+},
+{
+"q": 2,
+"de": "Zu spät, obwohl man es wirklich versucht?",
+"en": "Late even when really trying?",
+"uk": "Запізнюєшся навіть коли дуже намагаєшся не запізнитись?",
+"nd": "Egal wie sehr du es versuchst, du kommst trotzdem zu spät",
+"ne": "even with genuine effort you still end up late",
+"nu": "навіть коли дуже намагаєшся — все одно запізнюєшся"
+},
+{
+"q": 3,
+"de": "Unfähig anzufangen, obwohl es wichtig ist?",
+"en": "Can't start boring tasks even when important?",
+"uk": "Не можеш почати нудне завдання навіть якщо воно важливе?",
+"nd": "Die Aufgabe ist wichtig, aber der Körper startet einfach nicht",
+"ne": "you know it matters but still cannot begin",
+"nu": "знаєш що важливо — але тіло просто не рухається"
+},
+{
+"q": 4,
+"de": "Stundenlang vertieft, Essen/Schlafen vergessen?",
+"en": "Hyperfocus — lost in interesting things for hours?",
+"uk": "Можеш годинами не відриватись від цікавого — і забути їсти/спати?",
+"nd": "In etwas Interessantes vertieft — Stunden vergehen wie Minuten",
+"ne": "immersed in something — hours vanish without notice",
+"nu": "занурюєшся в цікаве і час зникає"
+},
+{
+"q": 5,
+"de": "Handeln/reden bevor man denkt?",
+"en": "Act or speak before thinking, then regret?",
+"uk": "Дієш або говориш раніше ніж встигаєш подумати — і потім шкодуєш?",
+"nd": "Zuerst tun/reden, dann denken — und dann bereuen",
+"ne": "act first, think later — and regret it",
+"nu": "спочатку робиш або кажеш — потім шкодуєш"
+},
+{
+"q": 6,
+"de": "Zwischen den Zeilen lesen ist schwierig?",
+"en": "Hard to read between the lines?",
+"uk": "Важко \"читати між рядків\" — коли кажуть одне, мають на увазі інше?",
+"nd": "Man sagt „alles gut“ und meint eigentlich „ich bin sauer“",
+"ne": "they say „fine“ but mean the opposite",
+"nu": "кажуть „добре“ — а мають на увазі інше"
+},
+{
+"q": 7,
+"de": "Bestimmte Geräusche/Gerüche als echte Qual?",
+"en": "Sensory input genuinely painful, not just unpleasant?",
+"uk": "Певні звуки, запахи або тканини — не \"трохи неприємно\", а справжній дискомфорт?",
+"nd": "Ein bestimmter Stoff — wie echter Körperschmerz, nicht nur lästig",
+"ne": "a fabric or sound — not annoying, genuinely painful",
+"nu": "певна тканина або звук — не просто неприємно, а фізично боляче"
+},
+{
+"q": 8,
+"de": "Erschöpft nach sozialen Kontakten?",
+"en": "Drained after socializing even if it went well?",
+"uk": "Вичерпуєшся після спілкування — навіть якщо все пройшло добре?",
+"nd": "Nach dem Treffen erschöpft, obwohl es schön war",
+"ne": "had fun but still feel drained after",
+"nu": "все було добре — але після хочеться лягти і нікого не бачити"
+},
+{
+"q": 9,
+"de": "Spezielles Interessengebiet mit tiefem Wissen?",
+"en": "Deep special interest, hard to stop talking about it?",
+"uk": "Є тема в якій ти знаєш надзвичайно багато і важко зупинитись говорити про неї?",
+"nd": "Du kennst ein Thema in und auswendig und redest stundenlang darüber",
+"ne": "one topic you know inside out and could talk about endlessly",
+"nu": "одна тема — знаєш все і можеш говорити годинами"
+},
+{
+"q": 10,
+"de": "Unvorhergesehene Planänderungen = echter Stress?",
+"en": "Unexpected changes cause real distress?",
+"uk": "Непередбачені зміни планів — це стрес, а не просто незручність?",
+"nd": "Jemand ändert den Plan kurzfristig — das fühlt sich wirklich schlimm an",
+"ne": "sudden plan change — genuinely distressing, not just inconvenient",
+"nu": "плани змінились — це не просто незручно, це реально важко"
+},
+{
+"q": 11,
+"de": "Zeilen verschwimmen, Stelle verlieren?",
+"en": "Lines blur or lose your place while reading?",
+"uk": "Під час читання рядки або слова \"зливаються\", губиш місце?",
+"nd": "Zeilen springen herum, du verlierst den Faden beim Lesen",
+"ne": "lines seem to jump — hard to keep track of where you are",
+"nu": "рядки ніби стрибують — важко відстежити де читав"
+},
+{
+"q": 12,
+"de": "Mehrmals lesen bis Sinn klar?",
+"en": "Need to re-read multiple times for meaning?",
+"uk": "Треба перечитати кілька разів щоб зрозуміли — слова є, зміст не складається?",
+"nd": "Wörter da, Bedeutung weg — mehrmals durchlesen bis es klar wird",
+"ne": "words are there but meaning won’t form — need to re-read",
+"nu": "слова є — але зміст не складається, перечитуєш кілька разів"
+},
+{
+"q": 13,
+"de": "Mündlich besser als schriftlich verstehen?",
+"en": "Process spoken info much better than written?",
+"uk": "Набагато краще сприймаєш інформацію на слух ніж письмово?",
+"nd": "Wenn jemand es erklärt, verstehst du sofort — beim Lesen dauert es länger",
+"ne": "hear it once and you get it — read it and it won’t stick",
+"nu": "на слух розумієш одразу — письмово набагато важче"
+},
+{
+"q": 14,
+"de": "Buchstaben verwechseln/umkehren?",
+"en": "Confuse similar letters or reverse them?",
+"uk": "Плутаєш схожі букви або переставляєш їх місцями при написанні?",
+"nd": "b und d, p und q — leicht zu verwechseln oder umzudrehen",
+"ne": "b and d, p and q — easy to flip or mix up",
+"nu": "б і д, п і р — плутаєш або дзеркалиш букви"
+},
+{
+"q": 15,
+"de": "Wortfindungsschwierigkeiten?",
+"en": "Word-finding difficulties when speaking?",
+"uk": "Труднощі знайти потрібне слово коли говориш, хоч воно є в голові?",
+"nd": "Das Wort ist im Kopf, kommt aber nicht heraus wenn du es brauchst",
+"ne": "word is in your head but won’t come out when needed",
+"nu": "слово є в голові — але не виходить коли треба"
+},
+{
+"q": 16,
+"de": "Einfaches Kopfrechnen schwierig?",
+"en": "Hard to calculate even simple sums mentally?",
+"uk": "Важко порахувати у голові навіть прості суми?",
+"nd": "7 + 8 im Kopf? Fast unmöglich ohne Finger oder Papier",
+"ne": "7 + 8 in your head? Needs fingers or paper",
+"nu": "7 + 8 в голові? Потрібні пальці або папір"
+},
+{
+"q": 17,
+"de": "Links/Rechts verwechseln?",
+"en": "Confuse left and right or get disoriented?",
+"uk": "Часто плутаєш ліво і право або губишся у просторі?",
+"nd": "Links und rechts — immer wieder nachdenken müssen",
+"ne": "left and right — always have to think twice",
+"nu": "ліво і право — завжди треба думати"
+},
+{
+"q": 18,
+"de": "Zeitschätzung sehr schwierig?",
+"en": "Estimating how long tasks take feels impossible?",
+"uk": "Оцінити скільки часу займе справа — для тебе майже нереально?",
+"nd": "Aufgabe dauert 10 Min.? Du schätzt 1 Min. oder 2 Stunden",
+"ne": "task takes 10 min? You guess 1 min or 2 hours",
+"nu": "завдання на 10 хв? Оцінюєш 1 хв або 2 години"
+},
+{
+"q": 19,
+"de": "Rechnungen/Budget/Wechselgeld = Stress?",
+"en": "Bills, budgets, change = constant stress?",
+"uk": "Рахунки, бюджет, решта в магазині — постійне джерело стресу?",
+"nd": "Kassenbon prüfen, Wechselgeld zählen — ein echter Stressmoment",
+"ne": "checking receipt, counting change — stressful moment",
+"nu": "перевірити чек, порахувати решту — стресовий момент"
+},
+{
+"q": 20,
+"de": "Zahlen/Daten nicht merken?",
+"en": "Phone numbers, dates hard to memorize?",
+"uk": "Телефонні номери, дати, PIN-коди важко запам'ятати навіть після повторень?",
+"nd": "Telefonnummer, PIN — du lernst sie, aber sie verschwinden",
+"ne": "phone number, PIN — memorize it but it disappears",
+"nu": "номер телефону, пін — вивчаєш, але він зникає"
+},
+{
+"q": 21,
+"de": "Häufig anstoßen/fallen lassen?",
+"en": "Bump into furniture, drop things often?",
+"uk": "Часто вдаряєшся об меблі, роняєш речі або \"не вписуєшся\"?",
+"nd": "Türrahmen, Tischkante, Stuhl — du sammelst Beulen",
+"ne": "doorframes, table corners — you collect bruises",
+"nu": "одвірки, кути столів, стільці — збираєш синці"
+},
+{
+"q": 22,
+"de": "Fahrrad/Schuhe/Fahren war viel schwieriger?",
+"en": "Bike, laces, driving much harder than for others?",
+"uk": "Велосипед, шнурки, водіння давались набагато важче ніж іншим?",
+"nd": "Andere lernten es in Stunden — für dich dauerte es Wochen",
+"ne": "others learned in hours — it took you weeks",
+"nu": "інші навчились за годину — у тебе пішли тижні"
+},
+{
+"q": 23,
+"de": "Raum/Tasche trotz Bemühen immer chaotisch?",
+"en": "Room, bag, desk always chaotic despite trying?",
+"uk": "Кімната, сумка, стіл — завжди хаос, хоч ти і намагаєшся?",
+"nd": "Du räumst auf, aber nach einer Stunde ist es wieder Chaos",
+"ne": "you tidy up but chaos returns quickly",
+"nu": "прибираєш — але через годину знову хаос"
+},
+{
+"q": 24,
+"de": "Gleichzeitig reden und schreiben schwierig?",
+"en": "Truly hard to talk and write at the same time?",
+"uk": "Говорити і писати одночасно — реально складно?",
+"nd": "Jemand spricht mit dir während du schreibst — du verlierst beides",
+"ne": "someone talks while you write — you lose both",
+"nu": "хтось говорить поки пишеш — зтрачаєш і те, і те"
+},
+{
+"q": 25,
+"de": "Ständig auf das Schlimmste warten?",
+"en": "Always waiting for things to go wrong?",
+"uk": "Постійно \"чекаєш підвоху\" навіть коли все добре?",
+"nd": "Selbst wenn alles gut läuft — du wartest auf den Haken",
+"ne": "even when things are fine — you wait for the catch",
+"nu": "навіть коли все добре — чекаєш на підвох"
+},
+{
+"q": 26,
+"de": "Abschalten oder Überreaktion in Stress?",
+"en": "Shut down or overreact in stressful situations?",
+"uk": "В стресових ситуаціях \"вимикаєшся\" або реагуєш набагато сильніше ніж ситуація?",
+"nd": "In Stress einfrieren oder explodieren — kein Mittelweg",
+"ne": "in stress you freeze or explode — no middle ground",
+"nu": "в стресі або завмираєш — або вибухаєш, середнього немає"
+},
+{
+"q": 27,
+"de": "Körperliche Reaktionen auf Stress ohne Ursache?",
+"en": "Physical stress reactions without obvious cause?",
+"uk": "Тіло реагує фізично на стрес — серце, задуха, заніміння — без явної причини?",
+"nd": "Herz rast, Atem stockt — kein sichtbarer Auslöser",
+"ne": "heart races, breathing tightens — no visible trigger",
+"nu": "серце пришвидшується, важко дихати — без видимої причини"
+},
+{
+"q": 28,
+"de": "Bestimmte Themen/Erinnerungen meiden?",
+"en": "Avoid certain topics or memories?",
+"uk": "Є теми або спогади яких уникаєш — занадто важко навіть думати про них?",
+"nd": "Bestimmte Orte, Menschen oder Themen — du weichst aus",
+"ne": "certain places, people or topics — you avoid them",
+"nu": "певні місця, люди чи теми — уникаєш їх"
+},
+{
+"q": 29,
+"de": "Sorgen die man nicht stoppen kann?",
+"en": "Worry about uncontrollable things and can't stop?",
+"uk": "Хвилюєшся про речі на які не можеш вплинути — і не можеш просто \"перестати\"?",
+"nd": "Du machst dir Sorgen, die du nicht stoppen kannst",
+"ne": "worrying about things you can’t stop",
+"nu": "хвилюєшся про речі на які не можеш вплинути — і не можеш зупинитись"
+},
+{
+"q": 30,
+"de": "Vor wichtigen Tagen alle Szenarien grübeln?",
+"en": "Run through all possible scenarios before events?",
+"uk": "Перед важливим днем прокручуєш у голові всі можливі сценарії — особливо вночі?",
+"nd": "Du bist müde, aber der Kopf hört nicht auf zu denken",
+"ne": "tired but your head won’t stop spinning",
+"nu": "втомлений — але голова не зупиняється"
+},
+{
+"q": 31,
+"de": "Nicht abschalten können, immer was tun müssen?",
+"en": "Hard to relax, always feel you must be doing something?",
+"uk": "Важко розслабитись і \"просто бути\" — відчуваєш що постійно треба щось робити?",
+"nd": "Anspannung — Schultern, Kiefer, Bauch — ohne erkennbaren Grund",
+"ne": "tension in body — shoulders, jaw, stomach — for no reason",
+"nu": "напруга — плечі, щелепа, живіт — без причини"
+},
+{
+"q": 32,
+"de": "Situationen meiden wegen Erwartungsangst?",
+"en": "Avoid situations/people anticipating bad outcomes?",
+"uk": "Уникаєш певних ситуацій або людей бо передбачаєш що буде погано?",
+"nd": "Eine E-Mail schreiben, anrufen — fühlt sich riesig an",
+"ne": "writing an email, making a call — feels huge",
+"nu": "написати листа, зателефонувати — відчувається як щось велетне"
+},
+{
+"q": 33,
+"de": "Unerwünschte Gedanken die immer wiederkehren?",
+"en": "Unwanted thoughts that keep returning?",
+"uk": "Думки яких не хочеш — повертаються знову і знову, не можеш позбутись?",
+"nd": "Derselbe Gedanke dreht sich immer wieder — du kannst ihn nicht stoppen",
+"ne": "same thought loops again and again",
+"nu": "одна і та ж думка крутиться по колу — не можеш зупинити"
+},
+{
+"q": 34,
+"de": "Mehrfach prüfen und trotzdem unsicher?",
+"en": "Check things multiple times but still uncertain?",
+"uk": "Перевіряєш кілька разів: двері, плита, пристрій — і все одно не впевнений?",
+"nd": "Du musst die Tür prüfen, die Hand waschen — oder das Gefühl bleibt",
+"ne": "must check, wash, repeat — or the feeling won’t leave",
+"nu": "треба перевірити, помити — інакше відчуття не відпускає"
+},
+{
+"q": 35,
+"de": "Innerer Zwang Dinge auf bestimmte Weise zu tun?",
+"en": "Internal pressure to do things a certain way?",
+"uk": "Внутрішній тиск робити речі певним чином — інакше відчуття що \"щось не так\"?",
+"nd": "Du hast es dreimal geprüft — du prüfst es ein viertes Mal",
+"ne": "checked 3 times — you check a 4th",
+"nu": "перевірив тричі — перевіряєш четвертий"
+},
+{
+"q": 36,
+"de": "Übermäßige Verantwortung für schädliche Dinge?",
+"en": "Feel responsible for preventing bad things, even illogically?",
+"uk": "Відчуваєш відповідальність за те щоб нічого поганого не трапилось — навіть нелогічно?",
+"nd": "Ein schiefer Rahmen, ein falscher Ton — echter körperlicher Stress",
+"ne": "a crooked frame, odd sound — physical discomfort",
+"nu": "крива лінія, неправильний звук — фізичний дискомфорт"
+},
+{
+"q": 37,
+"de": "Menschenmassen/Lärm/Licht körperlich erschöpfend?",
+"en": "Crowds, noise or bright lights physically exhausting?",
+"uk": "Місця з людьми, звуками або яскравим світлом виснажують фізично?",
+"nd": "Volle U-Bahn, lautes Café — du verlässt es ausgelaugt",
+"ne": "busy subway, loud café — you leave exhausted",
+"nu": "переповнене метро, гучне кафе — виходиш виснаженим"
+},
+{
+"q": 38,
+"de": "Kleidung/Nähte = echte Qual, kein Unbehagen?",
+"en": "Certain clothing or seams = genuine torture?",
+"uk": "Певний одяг, швів або тканина — це тортура а не просто дискомфорт?",
+"nd": "Synthetik, Etiketten, grobe Stoffe — unerträglich am Körper",
+"ne": "synthetic fabrics, tags — unbearable on skin",
+"nu": "синтетика, ярлики, груба тканина — нестерпно на шкірі"
+},
+{
+"q": 39,
+"de": "Hunger/Kälte/Schmerz erst spät merken?",
+"en": "Not notice hunger, cold or pain until it's severe?",
+"uk": "Не помічаєш що голодний, холодний або хворий — поки це не стає гостро?",
+"nd": "Hunger, Kälte, Schmerz — du merkst es erst wenn es extrem wird",
+"ne": "hunger, cold, pain — notice only when extreme",
+"nu": "голод, холод, біль — помічаєш лише коли вже крайнє"
+},
+{
+"q": 40,
+"de": "Unerwartete Berührung/Lärm = Schreckreaktion?",
+"en": "Unexpected touch or sound triggers strong physical reaction?",
+"uk": "Несподіваний дотик або гучний звук викликають сильну фізичну реакцію — страх, серцебиття?",
+"nd": "Jemand tippt dir auf die Schulter — dein Körper reagiert wie auf Gefahr",
+"ne": "someone taps your shoulder — body reacts like it’s danger",
+"nu": "хтось торкнувся плеча — тіло реагує як на загрозу"
+}
+];
+
+const BLOCKS = [
+ {id:'adhd', qs:[1,2,3,4,5],  color:'--adhd',  ref:'ASRS-v1.1 (Part A)', refRule:'4 von 6', pct:0.6},
+ {id:'asd',  qs:[6,7,8,9,10], color:'--asd',   ref:'AQ-10', refRule:'6 von 10', pct:0.6},
+ {id:'dys',  qs:[11,12,13,14,15], color:'--dys', ref:'Adult Dyslexia Checklist', refRule:'-', pct:0.6},
+ {id:'disc', qs:[16,17,18,19,20], color:'--disc', ref:'-', refRule:'-', pct:0.6},
+ {id:'dcd',  qs:[21,22,23,24], color:'--dcd', ref:'ADC (Dyspraxie, Erwachsene)', refRule:'-', pct:0.6},
+ {id:'ptsd', qs:[25,26,27,28], color:'--ptsd', ref:'PC-PTSD-5', refRule:'3 von 5', pct:0.6},
+ {id:'anx',  qs:[29,30,31,32], color:'--anx',  ref:'GAD-7', refRule:'ab 10 von 21', pct:0.6},
+ {id:'ocd',  qs:[33,34,35,36], color:'--ocd',  ref:'OCI-R', refRule:'ab 21 von 72', pct:0.6},
+ {id:'sen',  qs:[37,38,39,40], color:'--sen',  ref:'GSQ', refRule:'oberes Quartil', pct:0.6}
+];
+
+const T = {
+ de: {
+  tagline:'Screening auf Neurodivergenz · kostenlos · anonym',
+  intro:'<strong>40 Fragen, etwa 6 Minuten.</strong> Der Test ersetzt keine Diagnose. Er zeigt dir nur, in welchen Bereichen es Sinn macht, weiterzuschauen. Deine Antworten bleiben im Browser und werden nirgendwo gespeichert.',
+  secNames:{adhd:'ADHS',asd:'Autismus-Spektrum',dys:'Dyslexie',disc:'Dyskalkulie',dcd:'Dyspraxie',ptsd:'Trauma / C-PTSD',anx:'Angststörung',ocd:'Zwangsstörung',sen:'Sensorische Verarbeitung'},
+  ans:['Nein','Manchmal','Ja'],
+  prog:n=>n+' von 40 beantwortet', btn:'Auswertung ansehen', done:'Auswertung',
+  resTitle:'Dein Ergebnis',
+  lv:{high:'Starke Hinweise',mid:'Hinweise vorhanden',low:'Geringe Hinweise'},
+  count:(y,s,n)=>y+' von '+n+' mit "Ja"',
+  warn:'<strong>Das ist keine Diagnose.</strong> Ein Screening zeigt nur eine Richtung. Für eine Diagnose brauchst du eine Ärztin, einen Arzt oder eine Psychotherapeutin. Bei akuten Beschwerden: 116117, im Notfall 112.',
+  why:'Warum diese Schwellen?',
+  whyIntro:'Die Schwellen sind an die Zählregeln etablierter Screenings angelehnt. <strong>Dieser Test selbst ist nicht validiert.</strong> Die Werte sind vorläufig und werden angepasst, sobald eigene Daten vorliegen.',
+  whyHead:['Bereich','angelehnt an','Zählregel dort','Schwelle hier'],
+  howTo:'So entsteht eine echte Validierung: 1) mindestens 100 Personen füllen den Test aus. 2) Ein Teil von ihnen hat später eine klinische Diagnose. 3) Man vergleicht: Wie oft lag der Test richtig (Sensitivität) und wie oft alarmiert er ohne Grund (falsch positiv). Danach werden die Schwellen verschoben. Bis dahin sind sie Schätzungen.',
+  rights:'<strong>Mit einer offiziellen Diagnose bekommst du Rechte:</strong> Nachteilsausgleich, Schutz vor Kündigung, Hilfsmittel, Therapie über die Krankenkasse. Das gilt für alle in Deutschland, unabhängig von der Staatsangehörigkeit.'
+ },
+ en: {
+  tagline:'Neurodivergence screening · free · anonymous',
+  intro:'<strong>40 questions, about 6 minutes.</strong> This is not a diagnosis. It only shows in which areas it makes sense to look further. Your answers stay in the browser and are not stored anywhere.',
+  secNames:{adhd:'ADHD',asd:'Autism spectrum',dys:'Dyslexia',disc:'Dyscalculia',dcd:'Dyspraxia',ptsd:'Trauma / C-PTSD',anx:'Anxiety',ocd:'OCD',sen:'Sensory processing'},
+  ans:['No','Sometimes','Yes'],
+  prog:n=>n+' of 40 answered', btn:'See result', done:'Result',
+  resTitle:'Your result',
+  lv:{high:'Strong indication',mid:'Some indication',low:'Little indication'},
+  count:(y,s,n)=>y+' of '+n+' answered "Yes"',
+  warn:'<strong>This is not a diagnosis.</strong> A screening only shows a direction. For a diagnosis you need a doctor or a psychotherapist. In acute distress call 116117, in an emergency 112.',
+  why:'Why these thresholds?',
+  whyIntro:'The thresholds follow the counting rules of established screeners. <strong>This test itself is not validated.</strong> The values are provisional and will be adjusted once own data exist.',
+  whyHead:['Area','based on','rule there','threshold here'],
+  howTo:'How real validation works: 1) at least 100 people complete the test. 2) Some of them later receive a clinical diagnosis. 3) You compare: how often the test was right (sensitivity) and how often it alarmed without reason (false positives). Then the thresholds move. Until then they are estimates.',
+  rights:'<strong>An official diagnosis gives you rights:</strong> workplace adjustments, protection from dismissal, aids, therapy covered by health insurance. This applies to everyone in Germany, regardless of citizenship.'
+ },
+ uk: {
+  tagline:'Скринінг нейровідмінності · безкоштовно · анонімно',
+  intro:'<strong>40 питань, приблизно 6 хвилин.</strong> Це не діагноз. Тест лише показує, у яких сферах має сенс дивитися далі. Відповіді залишаються у браузері й ніде не зберігаються.',
+  secNames:{adhd:'СДУГ',asd:'Аутистичний спектр',dys:'Дислексія',disc:'Дискалькулія',dcd:'Диспраксія',ptsd:'Травма / К-ПТСР',anx:'Тривожність',ocd:'ОКР',sen:'Сенсорна обробка'},
+  ans:['Ні','Іноді','Так'],
+  prog:n=>n+' з 40 відповідей', btn:'Показати результат', done:'Результат',
+  resTitle:'Твій результат',
+  lv:{high:'Сильні ознаки',mid:'Є ознаки',low:'Мало ознак'},
+  count:(y,s,n)=>y+' з '+n+' відповідей "Так"',
+  warn:'<strong>Це не діагноз.</strong> Скринінг показує лише напрямок. Для діагнозу потрібен лікар або психотерапевт. При гострих станах: 116117, у невідкладному випадку 112.',
+  why:'Чому такі пороги?',
+  whyIntro:'Пороги орієнтуються на правила підрахунку відомих скринінгів. <strong>Цей тест сам не валідований.</strong> Значення попередні й будуть змінені, коли з’являться власні дані.',
+  whyHead:['Сфера','орієнтир','правило там','поріг тут'],
+  howTo:'Як робиться справжня валідація: 1) щонайменше 100 людей проходять тест. 2) Частина з них пізніше отримує клінічний діагноз. 3) Порівнюють: як часто тест мав рацію (чутливість) і як часто тривожив без причини (хибно позитивні). Після цього пороги зсувають. До того це оцінки.',
+  rights:'<strong>З офіційним діагнозом ти отримуєш права:</strong> компенсацію недоліків, захист від звільнення, допоміжні засоби, терапію від страховки. Це діє для всіх у Німеччині незалежно від громадянства.'
+ }
+};
+
+let LANG = 'de';
+
+function val(n){
+ const el = document.querySelector('input[name="q'+n+'"]:checked');
+ return el ? parseInt(el.value,10) : 0;
+}
+function answered(){
+ let c=0; for(let i=1;i<=40;i++) if(document.querySelector('input[name="q'+i+'"]:checked')) c++;
+ return c;
+}
+function needHigh(n){ return Math.ceil(0.6*n); }
+
+function levelOf(b){
+ let y=0,s=0,sum=0;
+ b.qs.forEach(function(q){ const v=val(q); sum+=v; if(v===3)y++; else if(v===2)s++; });
+ const need=needHigh(b.qs.length);
+ let lv='low';
+ if(y>=need) lv='high';
+ else if(y>=2 || (y+s)>=need) lv='mid';
+ return {y:y,s:s,sum:sum,need:need,lv:lv,n:b.qs.length};
+}
+
+function render(){
+ const t=T[LANG];
+ document.documentElement.lang = LANG;
+ document.getElementById('tagline').textContent = t.tagline;
+ document.getElementById('intro').innerHTML = t.intro;
+ document.getElementById('resTitle').textContent = t.resTitle;
+ document.getElementById('resWarn').innerHTML = t.warn;
+ document.getElementById('resRights').innerHTML = t.rights;
+ document.getElementById('whyTitle').textContent = t.why;
+ document.getElementById('whyBody').innerHTML = whyHtml(t);
+
+ document.querySelectorAll('#langbar button').forEach(function(b){
+   b.classList.toggle('on', b.dataset.lang===LANG);
+ });
+
+ const quiz=document.getElementById('quiz');
+ quiz.innerHTML='';
+ BLOCKS.forEach(function(b){
+   const h=document.createElement('h2');
+   h.className='sec';
+   h.style.background='var('+b.color+')';
+   h.textContent=t.secNames[b.id]+' ('+b.qs[0]+'-'+b.qs[b.qs.length-1]+')';
+   quiz.appendChild(h);
+   const tb=document.createElement('table');
+   b.qs.forEach(function(qn){
+     const it=QS[qn-1];
+     const tr=document.createElement('tr'); tr.className='q';
+     const txt = LANG==='uk'? it.uk : (LANG==='en'? it.en : it.de);
+     const hint = LANG==='uk'? it.nu : (LANG==='en'? it.ne : it.nd);
+     tr.innerHTML='<td class="num">'+qn+'</td>'+
+       '<td class="txt">'+esc(txt)+'</td>'+
+       '<td class="ans"><div class="opts">'+
+        [1,2,3].map(function(v){
+          return '<label><input type="radio" name="q'+qn+'" value="'+v+'">'+
+                 '<span>'+esc(t.ans[v-1])+'</span></label>';
+        }).join('')+'</div></td>';
+     tb.appendChild(tr);
+   });
+   quiz.appendChild(tb);
+ });
+ quiz.querySelectorAll('input[type=radio]').forEach(function(r){
+   r.addEventListener('change', update);
+ });
+ update();
+}
+function whyHtml(t){
+ let rows=BLOCKS.map(function(b){
+   const n=b.qs.length, need=needHigh(n);
+   return '<tr><td>'+t.secNames[b.id]+'</td><td>'+b.ref+'</td><td>'+b.refRule+'</td><td>'+need+' von '+n+'</td></tr>';
+ }).join('');
+ return '<p>'+t.whyIntro+'</p><table><thead><tr>'+
+   t.whyHead.map(function(x){return '<th>'+x+'</th>';}).join('')+
+   '</tr></thead><tbody>'+rows+'</tbody></table><p style="margin-top:10px">'+t.howTo+'</p>';
+}
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function update(){
+ const t=T[LANG];
+ const n=answered();
+ document.getElementById('progText').innerHTML='<b>'+n+'</b>/40 · '+t.prog(n);
+ const btn=document.getElementById('bar');
+ btn.disabled = n<40;
+ btn.textContent = t.btn;
+
+ if(n<40){ document.getElementById('results').classList.remove('on'); return; }
+ const list=document.getElementById('resList');
+ list.innerHTML='';
+ BLOCKS.forEach(function(b){
+   const r=levelOf(b);
+   const pct=Math.round(((r.y + 0.5*r.s)/r.n)*100);
+   const color = r.lv==='high' ? 'var(--red)' : (r.lv==='mid' ? 'var(--amber)' : 'var(--green)');
+   const div=document.createElement('div');
+   div.className='res-row';
+   div.innerHTML='<div class="res-head"><span>'+esc(t.secNames[b.id])+'</span>'+
+     '<span class="k lvl-'+r.lv+'">'+t.lv[r.lv]+' · '+t.count(r.y,r.s,r.n)+'</span></div>'+
+     '<div class="track"><div class="fill" style="background:'+color+'"></div></div>';
+   list.appendChild(div);
+   div.querySelector('.fill').style.width = pct+'%';
+ });
+ document.getElementById('results').classList.add('on');
+}
+
+document.getElementById('langbar').addEventListener('click', function(e){
+ const b=e.target.closest('button'); if(!b) return;
+ const l=b.dataset.lang; if(l===LANG) return;
+ const answers={};
+ for(let i=1;i<=40;i++){ const el=document.querySelector('input[name="q'+i+'"]:checked'); if(el) answers[i]=el.value; }
+ LANG=l;
+ render();
+ for(const k in answers){
+   const el=document.querySelector('input[name="q'+k+'"][value="'+answers[k]+'"]');
+   if(el){ el.checked=true; }
+ }
+ update();
+});
+
+document.getElementById('bar').addEventListener('click', function(){
+ document.getElementById('results').scrollIntoView({behavior:'smooth'});
+});
+
+(function(){
+ const nav=(navigator.language||'de').slice(0,2).toLowerCase();
+ LANG = nav==='uk' ? 'uk' : (nav==='de' ? 'de' : 'en');
+ render();
+})();
+</script>
+</body>
+</html>

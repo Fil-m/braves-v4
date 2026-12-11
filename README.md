@@ -1,30 +1,73 @@
-# Infinity Braves v4
+# Infinity Braves - Screening
 
-Окремий проєкт. База (дизайн, 42 питання, брендинг) взята з `Fil-m/--braves` — **старі файли не змінюються**, тут вони лежать як основа.
+Eine Seite, drei Sprachen: Deutsch, English, Ukrainian. 40 Fragen, 9 Bereiche.
+Kostenlos, anonym, ohne Speicherung.
 
-## Сторінки
+Dateien:
 
-| Файл | Що це | Мови |
+| Datei | Inhalt |
+|---|---|
+| `index.html` | der Test (eine Seite, Sprachumschalter DE/EN/UK) |
+| `impressum.html` | Impressum, Datenschutz, Privacy (DE/EN/UK) |
+| `assets/fonts.css`, `assets/fonts/*.woff2` | lokaler Font Outfit (keine Google-Anfragen) |
+| `assets/qr-telegram.png` | lokaler QR-Code |
+| `build.py` | erzeugt `index.html` (Quelle: eingebettete Fragenliste) |
+
+## Aufbau
+
+| Bereich | Fragen | max. Punkte |
 |---|---|---|
-| `index.html` | точка входу, меню | UK / DE / EN |
-| `discover_v3.html` | тест (42 питання, 9 блоків) — база як є | DE+EN inline |
-| `discover_ua_v3.html` | тест, українська | UK |
-| `advice.html` | **нове**: кнопки порад «для тебе» / «для близьких» за профілем (`?p=adhd`) | UK / DE / EN |
-| `data/advice.json` | **нове**: тексти порад (профіль × аудиторія × мова) | UK / DE / EN |
-| `assets/style.css` | **нове**: спільні стилі + друк A4 | — |
+| ADHS | 1-5 | 15 |
+| Autismus-Spektrum | 6-10 | 15 |
+| Dyslexie | 11-15 | 15 |
+| Dyskalkulie | 16-20 | 15 |
+| Dyspraxie | 21-24 | 12 |
+| Trauma / C-PTSD | 25-28 | 12 |
+| Angststoerung | 29-32 | 12 |
+| Zwangsstoerung | 33-36 | 12 |
+| Sensorik | 37-40 | 12 |
 
-## Що далі (у роботі)
+## Auswertung
 
-1. `help.html` — шлях до діагностики в Німеччині + форма збору email (підключимо пізніше)
-2. `partners.html` — методика, data dictionary, шаблон звіту
-3. `stats.html` — публічні анонімні агрегати з `data/stats.json`
-4. Зшити тест із порадами: після результату — кнопки «Поради для тебе» / «Поради для близьких»
-5. Друк: 2 аркуші A4 (4 сторінки) — зберегти як в оригіналі
-6. Решта профілів у `advice.json`: dys (дислексія), disc (дискалькулія), ocd (ОКР)
+Antworten: Nein = 1, Manchmal = 2, Ja = 3.
 
-## Принципи
+Gewertet wird nicht die Summe, sondern die **Zahl der mit "Ja" beantworteten Fragen**
+(so zaehlen auch ASRS, AQ-10 und PC-PTSD-5):
 
-- Скринінг ≠ діагноз. Формулювання завжди обережні.
-- Маскування тестованій особі не пояснюємо — інструмент просто дає валідніший профіль, коли людина відповідає без ресурсу маскувати.
-- Анонімна статистика — тільки агрегати (бали, вікова група, мова, дата). Без імені, пошти, IP.
-- Мови рівноправні: укр / нім / англ.
+- **Starke Hinweise**: mindestens 60 Prozent der Fragen im Block mit "Ja"
+  (5 Fragen: 3, 4 Fragen: 3)
+- **Hinweise vorhanden**: mindestens 2 mal "Ja" oder mindestens 60 Prozent "Ja/Manchmal"
+- **Geringe Hinweise**: alles darunter
+
+Angelehnt an:
+
+| Bereich | Referenz |
+|---|---|
+| ADHS | ASRS-v1.1, Part A (4 von 6) |
+| Autismus | AQ-10 (6 von 10) |
+| Trauma | PC-PTSD-5 (3 von 5) |
+| Angst | GAD-7 (ab 10 von 21) |
+| Zwang | OCI-R (ab 21 von 72) |
+| Dyslexie | Adult Dyslexia Checklist |
+| Dyspraxie | ADC (Erwachsene) |
+| Dyskalkulie | kein kurzes validiertes Instrument, Schwelle vorlaeufig |
+| Sensorik | GSQ, oberes Quartil |
+
+**Der Test selbst ist nicht validiert.** Die Schwellen sind an die Zaehlregeln der
+genannten Screenings angelehnt, aber nicht an einer klinischen Stichprobe geprueft.
+Das steht auch auf der Seite selbst (Abschnitt "Warum diese Schwellen?").
+
+## Naechster Schritt fuer echte Validierung
+
+1. 100+ Personen fuellen den Test aus.
+2. Bei einem Teil liegt spaeter eine klinische Diagnose vor.
+3. Sensitivitaet und Spezifitaet berechnen, Schwellen verschieben.
+
+## Lokal
+
+```bash
+python -m http.server 8765
+# http://localhost:8765/index.html
+```
+
+Funktioniert auch per Doppelklick (file://), weil nichts nachgeladen wird.
