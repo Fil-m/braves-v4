@@ -35,6 +35,12 @@ und **nicht validiert**; verbindlich ist das englische Original.
 | `assets/qr-telegram.png` | lokaler QR-Code |
 | `assets/items_provisional.json` | die 18 eigenen Fragen (Quelle fuer `build.py`) |
 
+## Zielgruppe
+
+Erwachsene ab 18 Jahren. ASRS, AQ-10, GAD-7 und PC-PTSD-5 sind nicht fuer Kinder und
+Jugendliche validiert. Die Seite fragt das Alter ab und zeigt bei "unter 18" einen Hinweis
+auf Kinder- und Jugendpsychiatrie, SPZ oder Kinderarzt, statt den Test freizugeben.
+
 ## Auswertung
 
 Jedes Instrument behaelt seine eigene Logik:
@@ -43,7 +49,14 @@ Jedes Instrument behaelt seine eigene Logik:
 - **AQ-10**: 1 Punkt fuer "stimme zu" bei 1, 7, 8, 10 und fuer "stimme nicht zu" bei 2, 3, 4, 5, 6, 9; ab 6 Abklärung.
 - **GAD-7**: Summe 0-21.
 - **PC-PTSD-5**: Eingangsfrage; bei "Nein" wird der Block nicht gewertet. Ab 4 von 5 positiv.
-- **Eigene Bereiche**: mindestens 60 Prozent "Ja", ausdrücklich als vorläufig markiert.
+- **Eigene Bereiche**: 3 von 5 bzw. 3 von 4 "Ja" (die real möglichen Werte; die Anzeige nennt
+  die konkrete Zahl, nicht "60 Prozent"), ausdrücklich als vorläufig markiert.
+
+Die Ergebnisse zeigen Punkte, Schwelle und eine Stufe - keine prozentualen Balken, weil ein
+Prozentwert bei diesen Instrumenten keine Schwere oder Wahrscheinlichkeit bedeutet. Ein Ergebnis
+unter der Schwelle schließt Besonderheiten nicht aus; das steht unter jedem Ergebnis. Ein Diagnose
+allein gibt keine Rechte: GdB wird separat beantragt, Schutzrechte greifen ab GdB 50 bzw. mit
+Gleichstellung ab GdB 30, Therapie nur bei Indikation und Genehmigung.
 
 ## Bauen
 
