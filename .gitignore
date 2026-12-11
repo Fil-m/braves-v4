@@ -1,2 +1,4 @@
 qa_report*.txt
-_qa*.py
+qa_final.txt
+qa_signoff.txt
+qa_prompt*.md
