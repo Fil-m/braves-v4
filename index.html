@@ -369,19 +369,19 @@ function ageChange(){
  var v=document.getElementById('ageSel').value;
  document.getElementById('quiz').style.display=(v==='18')?'':'none';
  document.getElementById('ageWarn').style.display=(v==='u18')?'block':'none';
- document.getElementById('results').classList.remove('on');
- if(v==='18') update();
+ if(v!=='18') document.getElementById('results').classList.remove('on');
+ update();
 }
 function subFor(b,r){
  return T[LANG].interpret[b.type];
 }
 function update(){
  const t=T[LANG];
+ gateUpdate();
  const n0=answeredCount();
  document.getElementById('progText').innerHTML='<b>'+n0+'</b>/'+TOTAL+' · '+t.prog(n0);
  const btn0=document.getElementById('bar'); btn0.textContent=t.btn; btn0.disabled=(!ageChosen()||ageUnder18());
  if(!ageChosen()||ageUnder18()){ document.getElementById('results').classList.remove('on'); return; }
- gateUpdate();
  const res=document.getElementById('results');
  if(n0<TOTAL){ res.classList.remove('on'); return; }
 
