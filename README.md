@@ -12,11 +12,13 @@ Live: https://fil-m.github.io/braves-v4/
 | ADHS | 6 | ASRS-v1.1, Teil A (Kessler et al. 2005) | 4 von 6 markierten Antworten |
 | Autismus-Spektrum | 10 | AQ-10 (Allison et al. 2012, NICE CG142) | 6 von 10 Punkten |
 | Angststörung | 7 | GAD-7 (Spitzer et al. 2006) | 5-9 leicht, 10-14 mittel, 15-21 schwer |
-| Trauma / C-PTSD | 1 + 5 | PC-PTSD-5 (Prins et al. 2015, VA) | 4 von 5 "Ja" |
+| Trauma / PTBS | 1 + 5 | PC-PTSD-5 (Prins et al. 2015, VA), Zeitfenster letzte 4 Wochen | 4 von 5 "Ja" |
 | Dyslexie | 5 | eigene Fragen | vorläufig: 3 von 5 |
 | Dyskalkulie | 5 | eigene Fragen | vorläufig: 3 von 5 |
 | Dyspraxie | 4 | eigene Fragen | vorläufig: 3 von 4 |
 | Sensorik | 4 | eigene Fragen | vorläufig: 3 von 4 |
+
+PC-PTSD-5 bildet PTBS nach DSM-5 ab, nicht die komplexe PTBS (ICD-11) - das steht auch im Ergebnis.
 
 Die ersten vier Bereiche verwenden die Originalinstrumente (englischer Wortlaut) mit den dort
 veröffentlichten Auswertregeln. Die deutschen und ukrainischen Fassungen sind eigene Übersetzungen

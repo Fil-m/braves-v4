@@ -127,7 +127,7 @@ PTSD5 = [
     ("Fühltest du dich abgestumpft oder von Menschen, Tätigkeiten oder deiner Umgebung losgelöst?",
      "Felt numb or detached from people, activities, or your surroundings?",
      "Чи відчували ви оніміння або відстороненість від людей, занять чи оточення?"),
-    ("Fühltest du dich schuldig oder konntest nicht aufhören, sich selbst oder andere für das Ereignis oder dessen Folgen verantwortlich zu machen?",
+    ("Fühltest du dich schuldig oder konntest nicht aufhören, dich selbst oder andere für das Ereignis oder dessen Folgen verantwortlich zu machen?",
      "Felt guilty or unable to stop blaming yourself or others for the event(s) or any problems the event(s) may have caused?",
      "Чи відчували ви провину або не могли перестати звинувачувати себе чи інших за подію або її наслідки?"),
 ]
@@ -171,10 +171,12 @@ BLOCKS = [
               'en': 'Please choose the answer that best describes you.',
               'uk': 'Оберіть відповідь, яка найкраще вас описує.'}},
     {'id': 'anx', 'type': 'gad7', 'color': '#008ebf', 'name': {'de': 'Angststörung', 'en': 'Anxiety', 'uk': 'Тривожність'},
+     'levels': {'mid': {'de': 'Leichte Angst', 'en': 'Mild anxiety', 'uk': 'Легка тривожність'}},
      'stem': {'de': 'Wie oft fühltest du dich in den letzten 2 Wochen durch die folgenden Probleme beeinträchtigt?',
               'en': 'Over the last 2 weeks, how often have you been bothered by the following problems?',
               'uk': 'Як часто протягом останніх 2 тижнів вас турбували наведені проблеми?'}},
-    {'id': 'ptsd', 'type': 'pcptsd', 'color': '#ec008c', 'name': {'de': 'Trauma / C-PTSD', 'en': 'Trauma / C-PTSD', 'uk': 'Травма / К-ПТСР'}},
+    {'id': 'ptsd', 'type': 'pcptsd', 'color': '#ec008c', 'name': {'de': 'Trauma / PTBS', 'en': 'Trauma / PTSD', 'uk': 'Травма / ПТСР'},
+     'stem2': {'de': 'In den letzten 4 Wochen:', 'en': 'In the past month:', 'uk': 'Протягом останнього місяця:'}},
     {'id': 'dys', 'type': 'count', 'color': '#8a73b3', 'name': {'de': 'Dyslexie (vorläufig)', 'en': 'Dyslexia (provisional)', 'uk': 'Дислексія (попередньо)'}},
     {'id': 'disc', 'type': 'count', 'color': '#f6921e', 'name': {'de': 'Dyskalkulie (vorläufig)', 'en': 'Dyscalculia (provisional)', 'uk': 'Дискалькулія (попередньо)'}},
     {'id': 'dcd', 'type': 'count', 'color': '#f26522', 'name': {'de': 'Dyspraxie (vorläufig)', 'en': 'Dyspraxia (provisional)', 'uk': 'Диспраксія (попередньо)'}},
@@ -247,6 +249,7 @@ footer a{color:#0079a8;font-weight:600;text-decoration:none;margin:0 8px}
  h2.sec{flex-direction:column;align-items:flex-start;gap:2px}
 }
 .opts label:has(input:focus-visible){outline:3px solid #1a2b3c;outline-offset:2px}
+tr.q.miss{outline:3px solid #e53935;outline-offset:2px;background:#fff5f5}
 @media print{
  @page{size:A4;margin:12mm 10mm}
  header{background:#fff;color:#000;border-bottom:2px solid #000;padding:6px 0}
@@ -325,15 +328,14 @@ const T = {
    asrs:'ASRS-v1.1, Teil A: ab 4 von 6 markierten Antworten gilt der Screen als positiv.',
    aq10:'AQ-10: ab 6 von 10 Punkten wird eine fachliche Abklärung empfohlen (NICE CG142).',
    gad7:'GAD-7: 5-9 leicht, 10-14 mittel, 15-21 schwer.',
-   pcptsd:'PC-PTSD-5: ab 4 von 5 gilt der Screen als positiv (VA-Empfehlung).',
-   count:'Vorläufige Schwelle: mindestens 60 Prozent der Fragen mit "Ja". Nicht validiert.'
+   pcptsd:'PC-PTSD-5: ab 4 von 5 gilt der Screen als positiv (VA-Empfehlung). Er bildet PTBS nach DSM-5 ab, nicht die komplexe PTBS (ICD-11).',
   },
   score:(a,b)=>a+' von '+b,
   warn:'<strong>Das ist keine Diagnose.</strong> Ein Screening zeigt nur eine Richtung. Für eine Diagnose brauchst du eine Ärztin, einen Arzt oder eine Psychotherapeutin. Bei akuten Beschwerden: 116117, im Notfall 112.',
   why:'Methode, Quellen und Grenzen',
   whyHead:['Bereich','Instrument','Auswertung','Schwelle'],
   whyIntro:'Die Bereiche ADHS, Autismus, Angst und Trauma verwenden etablierte Screening-Instrumente mit den dort veröffentlichten Auswertregeln. Die deutschen und ukrainischen Fassungen sind eigene Übersetzungen und nicht validiert; verbindlich ist die englische Originalfassung.',
-  licenses:'Quellen: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, frei für klinische und Forschungsnutzung, Quellenangabe erforderlich) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; Autism Research Centre, frei für Non-Profit-Nutzung) · GAD-7 (Spitzer et al. 2006; freie Nutzung mit Quellenangabe) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, Public Domain). Die Bereiche Dyslexie, Dyskalkulie, Dyspraxie und Sensorik sind eigene Fragen ohne Validierung.',
+  licenses:'Quellen: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, frei für klinische und Forschungsnutzung, Quellenangabe erforderlich) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; (c) SBC/CA/BA/ARC, Cambridge University; frei für Non-Profit-Nutzung) · GAD-7 (Spitzer et al. 2006; freie Nutzung mit Quellenangabe) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, Public Domain). Die Bereiche Dyslexie, Dyskalkulie, Dyspraxie und Sensorik sind eigene Fragen ohne Validierung.',
   rights:'<strong>Mit einer offiziellen Diagnose bekommst du Rechte:</strong> Nachteilsausgleich, Schutz vor Kündigung, Hilfsmittel, Therapie über die Krankenkasse. Das gilt für alle in Deutschland, unabhängig von der Staatsangehörigkeit.'
  },
  en:{
@@ -348,15 +350,14 @@ const T = {
    asrs:'ASRS-v1.1 Part A: 4 or more marked answers means a positive screen.',
    aq10:'AQ-10: 6 or more points suggests referral for specialist assessment (NICE CG142).',
    gad7:'GAD-7: 5-9 mild, 10-14 moderate, 15-21 severe.',
-   pcptsd:'PC-PTSD-5: 4 or more of 5 is a positive screen (VA recommendation).',
-   count:'Provisional threshold: at least 60 percent of items answered "Yes". Not validated.'
+   pcptsd:'PC-PTSD-5: 4 or more of 5 is a positive screen (VA recommendation). It covers PTSD according to DSM-5, not complex PTSD (ICD-11).',
   },
   score:(a,b)=>a+' of '+b,
   warn:'<strong>This is not a diagnosis.</strong> A screening only shows a direction. For a diagnosis you need a doctor or a psychotherapist. In acute distress call 116117, in an emergency 112.',
   why:'Method, sources and limits',
   whyHead:['Area','Instrument','Scoring','Threshold'],
   whyIntro:'The areas ADHD, autism, anxiety and trauma use established screening instruments with their published scoring rules. The German and Ukrainian versions are our own translations and are not validated; the English original is authoritative.',
-  licenses:'Sources: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, free for clinical and research use with citation) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; Autism Research Centre, free for non-profit use) · GAD-7 (Spitzer et al. 2006; free to use with citation) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, public domain). Dyslexia, dyscalculia, dyspraxia and sensory items are our own, not validated.',
+  licenses:'Sources: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, free for clinical and research use with citation) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; (c) SBC/CA/BA/ARC, Cambridge University; free for non-profit use) · GAD-7 (Spitzer et al. 2006; free to use with citation) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, public domain). Dyslexia, dyscalculia, dyspraxia and sensory items are our own, not validated.',
   rights:'<strong>An official diagnosis gives you rights:</strong> workplace adjustments, protection from dismissal, aids, therapy covered by health insurance. This applies to everyone in Germany, regardless of citizenship.'
  },
  uk:{
@@ -371,15 +372,14 @@ const T = {
    asrs:'ASRS-v1.1, частина A: 4 або більше позначених відповідей = позитивний скринінг.',
    aq10:'AQ-10: від 6 з 10 балів рекомендується фахова консультація (NICE CG142).',
    gad7:'GAD-7: 5-9 легка, 10-14 помірна, 15-21 тяжка тривожність.',
-   pcptsd:'PC-PTSD-5: від 4 з 5 — позитивний скринінг (рекомендація VA).',
-   count:'Попередній поріг: щонайменше 60 відсотків питань з відповіддю "Так". Не валідовано.'
+   pcptsd:'PC-PTSD-5: від 4 з 5 — позитивний скринінг (рекомендація VA). Він охоплює ПТСР за DSM-5, а не комплексний ПТСР (ICD-11).',
   },
   score:(a,b)=>a+' з '+b,
   warn:'<strong>Це не діагноз.</strong> Скринінг показує лише напрямок. Для діагнозу потрібен лікар або психотерапевт. При гострих станах: 116117, у невідкладному випадку 112.',
   why:'Метод, джерела та межі',
   whyHead:['Сфера','Інструмент','Підрахунок','Поріг'],
   whyIntro:'Сфери СДУГ, аутизму, тривожності й травми використовують відомі скринінгові інструменти з їхніми опублікованими правилами. Німецька та українська версії — власний переклад і не валідовані; авторитетною є англійська оригінальна версія.',
-  licenses:'Джерела: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, вільно для клінічного й дослідницького використання з посиланням) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; Autism Research Centre, вільно для неприбуткового використання) · GAD-7 (Spitzer et al. 2006; вільно з посиланням) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, суспільне надбання). Дислексія, дискалькулія, диспраксія й сенсорика — власні питання без валідації.',
+  licenses:'Джерела: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, вільно для клінічного й дослідницького використання з посиланням) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; (c) SBC/CA/BA/ARC, Cambridge University; вільно для неприбуткового використання) · GAD-7 (Spitzer et al. 2006; вільно з посиланням) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, суспільне надбання). Дислексія, дискалькулія, диспраксія й сенсорика — власні питання без валідації.',
   rights:'<strong>З офіційним діагнозом ти отримуєш права:</strong> компенсацію недоліків, захист від звільнення, допоміжні засоби, терапію від страховки. Це діє для всіх у Німеччині незалежно від громадянства.'
  }
 };
@@ -434,8 +434,10 @@ function render(){
    const tr=document.createElement('tr'); tr.className='q'; tr.dataset.q=it.q;
    const opts=optsFor(it);
    const qtext=it.gate?t.gate:(it[LANG]||it.en);
-   tr.innerHTML='<td class="num">'+it.q+'</td><td class="txt">'+esc(qtext)+
-     ((!it.gate&&it['n'+LANG[0]])?'<span class="hint">'+esc(it['n'+LANG[0]])+'</span>':'')+'</td>'+
+   var hintHtml='';
+   if(it.gate && b.stem2) hintHtml='<span class="hint">'+esc(b.stem2[LANG]||b.stem2.en)+'</span>';
+   else if(!it.gate && it['n'+LANG[0]]) hintHtml='<span class="hint">'+esc(it['n'+LANG[0]])+'</span>';
+   tr.innerHTML='<td class="num">'+it.q+'</td><td class="txt">'+esc(qtext)+hintHtml+'</td>'+
      '<td class="ans"><div class="opts">'+opts.map(function(o){
        return '<label><input type="radio" name="q'+it.q+'" value="'+o[0]+'"><span>'+esc(LANG==='uk'?o[3]:(LANG==='en'?o[2]:o[1]))+'</span></label>';
      }).join('')+'</div></td>';
@@ -451,7 +453,8 @@ function metaFor(b,t){
  if(b.type==='aq10') return 'AQ-10: 6/10';
  if(b.type==='gad7') return 'GAD-7: 5 / 10 / 15';
  if(b.type==='pcptsd') return 'PC-PTSD-5: 4/5';
- return t.interpret.count.split('.')[0];
+ var n0=ITEMS.filter(function(i){return i.b===b.id;}).length, k0=Math.ceil(n0*0.6);
+ return (LANG==='uk'?k0+' з '+n0:(LANG==='en'?k0+' of '+n0:k0+' von '+n0));
 }
 function gateUpdate(){
  const g=ITEMS.filter(function(i){return i.gate;})[0];
@@ -495,12 +498,19 @@ function blockResult(b){
  return {num:y,den:its.length,cut:need,lv:y>=need?'high':((y>=2||(y+s)>=need)?'mid':'low')};
 }
 
+function subFor(b,r){
+ if(b.type!=='count') return T[LANG].interpret[b.type];
+ var need=Math.ceil(r.den*0.6);
+ if(LANG==='uk') return 'Попередній поріг: '+need+' з '+r.den+'. Не валідовано.';
+ if(LANG==='en') return 'Provisional threshold: '+need+' of '+r.den+'. Not validated.';
+ return 'Vorläufige Schwelle: '+need+' von '+r.den+'. Nicht validiert.';
+}
 function update(){
  const t=T[LANG];
  gateUpdate();
  const n=answeredCount();
  document.getElementById('progText').innerHTML='<b>'+n+'</b>/'+TOTAL+' · '+t.prog(n);
- const btn=document.getElementById('bar'); btn.disabled=n<TOTAL; btn.textContent=t.btn;
+ const btn=document.getElementById('bar'); btn.disabled=false; btn.textContent=t.btn;
  const res=document.getElementById('results');
  if(n<TOTAL){ res.classList.remove('on'); return; }
 
@@ -515,8 +525,8 @@ function update(){
   const pct=Math.round((r.num/r.den)*100);
   const color=r.lv==='high'?'var(--red)':(r.lv==='mid'?'var(--amber)':'var(--green)');
   div.innerHTML='<div class="res-head"><span>'+esc(b.name[LANG])+'</span>'+
-    '<span class="k lvl-'+r.lv+'">'+t.lv[r.lv]+' · '+t.score(r.num,r.den)+'</span></div>'+
-    '<div class="res-sub">'+esc(t.interpret[b.type])+'</div>'+
+    '<span class="k lvl-'+r.lv+'">'+((b.levels&&b.levels[r.lv])?(b.levels[r.lv][LANG]||b.levels[r.lv].en):t.lv[r.lv])+' · '+t.score(r.num,r.den)+'</span></div>'+
+    '<div class="res-sub">'+esc(subFor(b,r))+'</div>'+
     '<div class="track"><div class="fill" style="background:'+color+'"></div></div>';
   list.appendChild(div);
   div.querySelector('.fill').style.width=pct+'%';
@@ -537,7 +547,7 @@ function whyHtml(t){
   if(b.type==='aq10'){inst='AQ-10';sc=W.sum.replace('0-21','0-10');cut='6 / 10';}
   if(b.type==='gad7'){inst='GAD-7';sc=W.sum;cut='5 / 10 / 15';}
   if(b.type==='pcptsd'){inst='PC-PTSD-5';sc=W.cnt;cut='4 / 5';}
-  if(b.type==='count'){sc=W.pct;cut=W.cutpct;}
+  if(b.type==='count'){var need=Math.ceil(its.length*0.6);sc=(LANG==='uk'?need+' з '+its.length:(LANG==='en'?need+' of '+its.length:need+' von '+its.length));cut=need+' / '+its.length;}
   return '<tr><td>'+esc(b.name[LANG])+'</td><td>'+inst+'</td><td>'+sc+'</td><td>'+cut+'</td></tr>';
  }).join('');
  return '<p>'+t.whyIntro+'</p><table><thead><tr>'+
@@ -556,7 +566,14 @@ document.getElementById('langbar').addEventListener('click',function(e){
  }
  gateUpdate(); update();
 });
+function firstOpen(){ for(var i=0;i<ITEMS.length;i++){ if(val(ITEMS[i].q)===null) return ITEMS[i].q; } return null; }
 document.getElementById('bar').addEventListener('click',function(){
+ var q=firstOpen();
+ if(q!==null){
+   var tr=document.querySelector('tr[data-q="'+q+'"]');
+   if(tr){ tr.scrollIntoView({behavior:'smooth',block:'center'}); tr.classList.add('miss'); setTimeout(function(){tr.classList.remove('miss');},2500); }
+   return;
+ }
  document.getElementById('results').scrollIntoView({behavior:'smooth'});
 });
 (function(){
