@@ -124,7 +124,7 @@ PTSD5 = [
     ("Warst du ständig auf der Hut, wachsam oder leicht erschreckbar?",
      "Been constantly on guard, watchful, or easily startled?",
      "Чи були ви постійно напоготові, пильними або легко лякалися?"),
-    ("Fühltest du dich abgestumpft oder von Menschen, Tätigkeiten oder Ihrer Umgebung losgelöst?",
+    ("Fühltest du dich abgestumpft oder von Menschen, Tätigkeiten oder deiner Umgebung losgelöst?",
      "Felt numb or detached from people, activities, or your surroundings?",
      "Чи відчували ви оніміння або відстороненість від людей, занять чи оточення?"),
     ("Fühltest du dich schuldig oder konntest nicht aufhören, sich selbst oder andere für das Ereignis oder dessen Folgen verantwortlich zu machen?",
