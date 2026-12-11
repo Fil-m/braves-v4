@@ -1,126 +1,261 @@
 # -*- coding: utf-8 -*-
-"""Baut index.html (eine Seite, 3 Sprachen) aus test-ua.html."""
-import re, json, io, os
+"""v6: 4 validierte Screener (ASRS Part A, AQ-10, GAD-7, PC-PTSD-5)
++ 4 vorläufige Bereiche (Dyslexie, Dyskalkulie, Dyspraxie, Sensorik).
+Erzeugt index.html. Quelle der vorläufigen Items: bisheriges index.html (QS)."""
+import re, json, os
 
-SRC = 'test-ua.html'
-OUT = 'index.html'
+SRC = 'index.html'
 
-h = open(SRC, encoding='utf-8').read()
-rows = re.findall(r'(<tr data-q="(\d+)".*?</tr>)', h, re.S)
+# ---------- vorläufige Items: Cache bevorzugen ----------
+CACHE = 'assets/items_provisional.json'
+if os.path.exists(CACHE):
+    OLD = json.load(open(CACHE, encoding='utf-8'))
+else:
+    raw = open(SRC, encoding='utf-8').read()
+    m = re.search(r'const QS = (\[.*?\]);\s*\n', raw, re.S)
+    OLD = json.loads(m.group(1))
+    json.dump(OLD, open(CACHE, 'w', encoding='utf-8'), ensure_ascii=False)
+by_q = {o['q']: o for o in OLD}
+KEEP = {  # alte Nummern -> neuer Block
+    'dys':  [11, 12, 13, 14, 15],
+    'disc': [16, 17, 18, 19, 20],
+    'dcd':  [21, 22, 23, 24],
+    'sen':  [37, 38, 39, 40],
+}
 
-def norm(s):
-    s = re.sub(r'<[^>]+>', '', s)
-    s = s.replace('&nbsp;', ' ').replace('&amp;', '&')
-    return re.sub(r'\s+', ' ', s).strip()
+# ---------- validierte Instrumente ----------
+# Antwortskalen
+S_ASRS = [(1, 'Nie', 'Never', 'Ніколи'), (2, 'Selten', 'Rarely', 'Рідко'),
+          (3, 'Manchmal', 'Sometimes', 'Іноді'), (4, 'Oft', 'Often', 'Часто'),
+          (5, 'Sehr oft', 'Very often', 'Дуже часто')]
+S_AQ = [(1, 'Stimme voll zu', 'Definitely agree', 'Цілком згоден'),
+        (2, 'Stimme eher zu', 'Slightly agree', 'Скоріше згоден'),
+        (3, 'Stimme eher nicht zu', 'Slightly disagree', 'Скоріше не згоден'),
+        (4, 'Stimme gar nicht zu', 'Definitely disagree', 'Зовсім не згоден')]
+S_GAD = [(0, 'Überhaupt nicht', 'Not at all', 'Зовсім ні'),
+         (1, 'An einzelnen Tagen', 'Several days', 'Кілька днів'),
+         (2, 'An mehr als der Hälfte der Tage', 'More than half the days', 'Більше половини днів'),
+         (3, 'Beinahe jeden Tag', 'Nearly every day', 'Майже щодня')]
+S_YESNO = [(0, 'Nein', 'No', 'Ні'), (1, 'Ja', 'Yes', 'Так')]
+S_PROV = [(1, 'Nein', 'No', 'Ні'), (2, 'Manchmal', 'Sometimes', 'Іноді'), (3, 'Ja', 'Yes', 'Так')]
+
+ASRS = [
+    ("Wie oft haben Sie Schwierigkeiten, die letzten Details eines Projekts abzuschließen, wenn die schwierigen Teile erledigt sind?",
+     "How often do you have trouble wrapping up the final details of a project, once the challenging parts have been done?",
+     "Як часто вам важко довести до кінця останні деталі проєкту, коли складна частина вже зроблена?", True),
+    ("Wie oft fällt es Ihnen schwer, Dinge zu ordnen, wenn eine Aufgabe Organisation verlangt?",
+     "How often do you have difficulty getting things in order when you have to do a task that requires organization?",
+     "Як часто вам важко впорядкувати справи, коли завдання потребує організації?", True),
+    ("Wie oft vergessen Sie Termine oder Verpflichtungen?",
+     "How often do you have problems remembering appointments or obligations?",
+     "Як часто ви забуваєте про зустрічі або зобов'язання?", True),
+    ("Wie oft passiert es Ihnen in einem Gespräch, dass Sie die Sätze anderer beenden, bevor sie selbst fertig sind?",
+     "When you're in a conversation, how often do you find yourself finishing the sentences of the people you are talking to, before they can finish them themselves?",
+     "Як часто в розмові ви закінчуєте речення співрозмовника, перш ніж він встиг це зробити сам?", False),
+    ("Wie oft fällt es Ihnen schwer abzuwarten, bis Sie an der Reihe sind?",
+     "How often do you have difficulty waiting your turn in situations when turn taking is required?",
+     "Як часто вам важко дочекатися своєї черги, коли треба дотримуватися черговості?", False),
+    ("Wie oft unterbrechen Sie andere, wenn diese beschäftigt sind?",
+     "How often do you interrupt others when they are busy?",
+     "Як часто ви перебиваєте інших, коли вони зайняті?", False),
+]
+
+AQ10 = [
+    ("Ich bemerke oft kleine Geräusche, die andere nicht wahrnehmen.",
+     "I often notice small sounds when others do not.",
+     "Я часто помічаю дрібні звуки, яких інші не чують.", 1),
+    ("Ich konzentriere mich meist mehr auf das Gesamtbild als auf die kleinen Details.",
+     "I usually concentrate more on the whole picture, rather than the small details.",
+     "Я зазвичай більше зосереджуюсь на загальній картині, а не на дрібницях.", -1),
+    ("Es fällt mir leicht, mehrere Dinge gleichzeitig zu tun.",
+     "I find it easy to do more than one thing at once.",
+     "Мені легко робити кілька справ одночасно.", -1),
+    ("Wenn ich unterbrochen werde, kann ich sehr schnell zu meiner Tätigkeit zurückkehren.",
+     "If there is an interruption, I can switch back to what I was doing very quickly.",
+     "Якщо мене перервали, я дуже швидко повертаюся до того, що робив.", -1),
+    ("Es fällt mir leicht, zwischen den Zeilen zu lesen, wenn jemand mit mir spricht.",
+     "I find it easy to 'read between the lines' when someone is talking to me.",
+     "Мені легко читати між рядків, коли зі мною говорять.", -1),
+    ("Ich merke, wenn jemandem, der mir zuhört, langweilig wird.",
+     "I know how to tell if someone listening to me is getting bored.",
+     "Я помічаю, коли тому, хто мене слухає, стає нудно.", -1),
+    ("Wenn ich eine Geschichte lese, fällt es mir schwer zu erkennen, was die Figuren beabsichtigen.",
+     "When I'm reading a story I find it difficult to work out the characters' intentions.",
+     "Коли я читаю історію, мені важко зрозуміти наміри персонажів.", 1),
+    ("Ich sammle gern Informationen über Kategorien von Dingen (z. B. Automarken, Vogelarten, Zugtypen, Pflanzenarten).",
+     "I like to collect information about categories of things (e.g. types of car, types of bird, types of train, types of plant etc).",
+     "Я люблю збирати інформацію про категорії речей (наприклад, марки авто, види птахів, типи потягів, види рослин).", 1),
+    ("Es fällt mir leicht zu erkennen, was jemand denkt oder fühlt, wenn ich sein Gesicht sehe.",
+     "I find it easy to work out what someone is thinking or feeling just by looking at their face.",
+     "Мені легко зрозуміти, що людина думає чи відчуває, просто дивлячись на її обличчя.", -1),
+    ("Es fällt mir schwer, die Absichten anderer Menschen zu erkennen.",
+     "I find it difficult to work out people's intentions.",
+     "Мені важко зрозуміти наміри інших людей.", 1),
+]
+
+GAD7 = [
+    ("Nervosität, Angst oder Anspannung", "Feeling nervous, anxious or on edge", "Нервовість, тривога або напруження"),
+    ("Nicht aufhören können, sich Sorgen zu machen, oder die Sorgen nicht unter Kontrolle haben", "Not being able to stop or control worrying", "Неможливість припинити або контролювати хвилювання"),
+    ("Sich zu viele Sorgen über verschiedene Dinge machen", "Worrying too much about different things", "Надмірне хвилювання через різні речі"),
+    ("Schwierigkeiten, sich zu entspannen", "Trouble relaxing", "Труднощі з тим, щоб розслабитися"),
+    ("Sich so unruhig fühlen, dass es schwerfällt, still zu sitzen", "Being so restless that it is hard to sit still", "Такий неспокій, що важко всидіти на місці"),
+    ("Leicht gereizt oder verärgert sein", "Becoming easily annoyed or irritated", "Легка дратівливість або гнів"),
+    ("Angst haben, als ob etwas Schreckliches passieren könnte", "Feeling afraid as if something awful might happen", "Страх, ніби може статися щось жахливе"),
+]
+
+PTSD_STEM = ("Manchmal passieren Menschen Dinge, die ungewöhnlich oder besonders erschreckend, schrecklich oder traumatisch sind. "
+             "Zum Beispiel: ein schwerer Unfall oder Brand; körperliche oder sexuelle Gewalt oder Missbrauch; ein Erdbeben oder eine Überschwemmung; "
+             "ein Krieg; mitansehen, wie jemand getötet oder schwer verletzt wird; der Tod eines nahestehenden Menschen durch Mord oder Suizid. "
+             "Haben Sie jemals etwas Derartiges erlebt?",
+             "Sometimes things happen to people that are unusually or especially frightening, horrible, or traumatic. For example: "
+             "a serious accident or fire; a physical or sexual assault or abuse; an earthquake or flood; a war; seeing someone be killed or seriously injured; "
+             "having a loved one die through homicide or suicide. Have you ever experienced this kind of event?",
+             "Іноді з людьми трапляються речі, які є надзвичайно страшними, жахливими або травматичними. Наприклад: серйозна аварія або пожежа; "
+             "фізичне чи сексуальне насильство; землетрус або повінь; війна; споглядання вбивства чи тяжкого поранення; смерть близької людини "
+             "внаслідок вбивства чи самогубства. Чи траплялося з вами щось подібне?")
+
+PTSD5 = [
+    ("Hatten Sie Albträume von dem Ereignis oder mussten Sie daran denken, obwohl Sie es nicht wollten?",
+     "Had nightmares about the event(s) or thought about the event(s) when you did not want to?",
+     "Чи були у вас кошмари про цю подію або думки про неї, коли ви цього не хотіли?"),
+    ("Haben Sie stark versucht, nicht daran zu denken, oder haben Sie Situationen gemieden, die Sie daran erinnern?",
+     "Tried hard not to think about the event(s) or went out of your way to avoid situations that reminded you of the event(s)?",
+     "Чи намагалися ви сильно не думати про це або уникали ситуацій, які нагадували про подію?"),
+    ("Waren Sie ständig auf der Hut, wachsam oder leicht erschreckbar?",
+     "Been constantly on guard, watchful, or easily startled?",
+     "Чи були ви постійно напоготові, пильними або легко лякалися?"),
+    ("Fühlten Sie sich abgestumpft oder von Menschen, Tätigkeiten oder Ihrer Umgebung losgelöst?",
+     "Felt numb or detached from people, activities, or your surroundings?",
+     "Чи відчували ви оніміння або відстороненість від людей, занять чи оточення?"),
+    ("Fühlten Sie sich schuldig oder konnten nicht aufhören, sich selbst oder andere für das Ereignis oder dessen Folgen verantwortlich zu machen?",
+     "Felt guilty or unable to stop blaming yourself or others for the event(s) or any problems the event(s) may have caused?",
+     "Чи відчували ви провину або не могли перестати звинувачувати себе чи інших за подію або її наслідки?"),
+]
 
 items = []
-problems = []
-for tr, q in rows:
-    strong = re.search(r'<strong>(.*?)</strong>', tr, re.S).group(1)
-    em = re.search(r'<em>(.*?)</em>', tr, re.S)
-    note = re.search(r'<span class="q-note">(.*?)</span>', tr, re.S)
+n = 0
+for de, en, uk, q1shaded in ASRS:
+    n += 1
+    items.append({'q': n, 'b': 'adhd', 'de': de, 'en': en, 'uk': uk,
+                  'scale': 'asrs', 'rev': 0,
+                  'shade': [4, 5] if not q1shaded else [3, 4, 5]})
+for de, en, uk, direction in AQ10:
+    n += 1
+    items.append({'q': n, 'b': 'asd', 'de': de, 'en': en, 'uk': uk,
+                  'scale': 'aq', 'rev': direction})
+for de, en, uk in GAD7:
+    n += 1
+    items.append({'q': n, 'b': 'anx', 'de': de, 'en': en, 'uk': uk, 'scale': 'gad'})
+n += 1
+items.append({'q': n, 'b': 'ptsd', 'de': PTSD_STEM[0], 'en': PTSD_STEM[1], 'uk': PTSD_STEM[2],
+              'scale': 'yesno', 'gate': 1})
+for de, en, uk in PTSD5:
+    n += 1
+    items.append({'q': n, 'b': 'ptsd', 'de': de, 'en': en, 'uk': uk, 'scale': 'yesno'})
 
-    st = norm(strong)
-    de, en = (st.split(' / ', 1) + [''])[:2] if ' / ' in st else (st, '')
-    uk = norm(em.group(1)) if em else ''
+for blk, olds in KEEP.items():
+    for o in olds:
+        n += 1
+        src = by_q[o]
+        items.append({'q': n, 'b': blk, 'de': src['de'], 'en': src['en'], 'uk': src['uk'],
+                      'nd': src.get('nd', ''), 'ne': src.get('ne', ''), 'nu': src.get('nu', ''),
+                      'scale': 'prov'})
 
-    nd = ne = nu = ''
-    if note:
-        parts = [p.strip() for p in norm(note.group(1)).split(' / ')]
-        if len(parts) == 3:
-            nd, ne, nu = parts
-        elif len(parts) == 2:
-            nd, ne = parts
-            problems.append((q, 'note 2 parts', parts))
-        else:
-            nd = parts[0]
-            problems.append((q, 'note %d parts' % len(parts), parts))
+BLOCKS = [
+    {'id': 'adhd', 'type': 'asrs', 'color': '#00aeef', 'name': {'de': 'ADHS', 'en': 'ADHD', 'uk': 'СДУГ'},
+     'stem': {'de': 'Bitte beantworten Sie die folgenden Fragen für die letzten 6 Monate.',
+              'en': 'Please answer the following questions about the last 6 months.',
+              'uk': 'Дайте відповіді на наведені питання за останні 6 місяців.'}},
+    {'id': 'asd', 'type': 'aq10', 'color': '#635e96', 'name': {'de': 'Autismus-Spektrum', 'en': 'Autism spectrum', 'uk': 'Аутистичний спектр'},
+     'stem': {'de': 'Bitte wählen Sie bei jeder Aussage die Antwort, die am besten zu Ihnen passt.',
+              'en': 'Please choose the answer that best describes you.',
+              'uk': 'Оберіть відповідь, яка найкраще вас описує.'}},
+    {'id': 'anx', 'type': 'gad7', 'color': '#008ebf', 'name': {'de': 'Angststörung', 'en': 'Anxiety', 'uk': 'Тривожність'},
+     'stem': {'de': 'Wie oft fühlten Sie sich in den letzten 2 Wochen durch die folgenden Probleme beeinträchtigt?',
+              'en': 'Over the last 2 weeks, how often have you been bothered by the following problems?',
+              'uk': 'Як часто протягом останніх 2 тижнів вас турбували наведені проблеми?'}},
+    {'id': 'ptsd', 'type': 'pcptsd', 'color': '#ec008c', 'name': {'de': 'Trauma / C-PTSD', 'en': 'Trauma / C-PTSD', 'uk': 'Травма / К-ПТСР'}},
+    {'id': 'dys', 'type': 'count', 'color': '#8a73b3', 'name': {'de': 'Dyslexie (vorläufig)', 'en': 'Dyslexia (provisional)', 'uk': 'Дислексія (попередньо)'}},
+    {'id': 'disc', 'type': 'count', 'color': '#f6921e', 'name': {'de': 'Dyskalkulie (vorläufig)', 'en': 'Dyscalculia (provisional)', 'uk': 'Дискалькулія (попередньо)'}},
+    {'id': 'dcd', 'type': 'count', 'color': '#f26522', 'name': {'de': 'Dyspraxie (vorläufig)', 'en': 'Dyspraxia (provisional)', 'uk': 'Диспраксія (попередньо)'}},
+    {'id': 'sen', 'type': 'count', 'color': '#00a3a3', 'name': {'de': 'Sensorik (vorläufig)', 'en': 'Sensory (provisional)', 'uk': 'Сенсорна обробка (попередньо)'}},
+]
 
-    if not (de and en and uk):
-        problems.append((q, 'title incomplete', (de[:20], en[:20], uk[:20])))
-
-    items.append({'q': int(q), 'de': de, 'en': en, 'uk': uk,
-                  'nd': nd, 'ne': ne, 'nu': nu})
-
-items.sort(key=lambda x: x['q'])
-print('items', len(items), 'problems', len(problems))
-for p in problems[:10]:
-    print('  !', p)
-
-assert [i['q'] for i in items] == list(range(1, 41)), 'question numbers broken'
-
-DATA = json.dumps(items, ensure_ascii=False, indent=0)
+DATA = json.dumps({'items': items, 'blocks': BLOCKS}, ensure_ascii=False, separators=(',', ':'))
+print('items', len(items), 'blocks', len(BLOCKS))
 
 HTML = r"""<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Infinity Braves - Screening Neurodivergenz</title>
+<title>Infinity Braves - Screening</title>
+<meta name="description" content="Kostenloses anonymes Screening in drei Sprachen: ADHS (ASRS), Autismus (AQ-10), Angst (GAD-7), Trauma (PC-PTSD-5) und vier vorläufige Bereiche.">
 <link rel="stylesheet" href="assets/fonts.css">
 <style>
-:root{
- --cyan:#00aeef; --magenta:#ec008c; --orange:#f6921e; --purple:#635e96;
- --navy:#1a2b3c; --red:#e53935; --green:#43a047; --amber:#f9a825;
- --bg:#fdfdfd; --grey:#5d6b7a; --line:#e3e7ec;
- --adhd:#00aeef; --asd:#635e96; --dys:#8a73b3; --disc:#f6921e; --dcd:#f26522;
- --ptsd:#ec008c; --anx:#008ebf; --ocd:#4d4d4d; --sen:#00a3a3;
-}
+:root{--navy:#1a2b3c;--red:#e53935;--amber:#f9a825;--green:#43a047;--bg:#fdfdfd;--grey:#5d6b7a;--line:#e3e7ec}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:#222;font-family:'Outfit',-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:920px;margin:0 auto}
 header{background:linear-gradient(135deg,#00aeef,#635e96,#ec008c);color:#fff;padding:18px 16px}
-.wrap{max-width:900px;margin:0 auto}
 header h1{margin:0;font-size:1.3rem;letter-spacing:.16em;font-weight:900}
-header p{margin:4px 0 0;font-size:.9rem;opacity:.92}
+header p{margin:4px 0 0;font-size:.9rem;opacity:.93}
 .langbar{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
-.langbar button{cursor:pointer;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff;
- font:inherit;font-size:.85rem;font-weight:600;padding:5px 14px;border-radius:20px}
+.langbar button{cursor:pointer;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:.85rem;font-weight:600;padding:5px 14px;border-radius:20px}
 .langbar button.on{background:#fff;color:var(--navy);border-color:#fff}
 main{padding:18px 16px 40px}
-.intro{background:#f5f7fa;border-left:4px solid var(--cyan);border-radius:10px;padding:12px 14px;margin:16px 0;font-size:.95rem}
-.intro strong{color:var(--navy)}
-h2.sec{font-size:.95rem;text-transform:uppercase;letter-spacing:.06em;margin:26px 0 8px;padding:6px 10px;border-radius:6px;color:#fff}
-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.intro{background:#f5f7fa;border-left:4px solid #00aeef;border-radius:10px;padding:12px 14px;margin:16px 0;font-size:.95rem}
+h2.sec{font-size:.9rem;text-transform:uppercase;letter-spacing:.06em;margin:26px 0 6px;padding:6px 10px;border-radius:6px;color:#fff;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h2.sec small{font-size:.72rem;opacity:.9;text-transform:none;letter-spacing:0}
+.stem{background:#f5f7fa;border-radius:8px;padding:10px 12px;font-size:.9rem;margin:6px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
 tr.q{border-bottom:1px solid var(--line)}
-td.num{width:34px;color:var(--grey);font-size:.85rem;vertical-align:top;padding:10px 0}
-td.txt{padding:10px 8px 10px 0;vertical-align:top}
-td.txt .hint{display:block;color:var(--grey);font-size:.83rem;margin-top:2px}
-td.ans{width:230px;padding:8px 0;vertical-align:top}
-.opts{display:flex;gap:4px}
-.opts label{flex:1;text-align:center;border:1px solid var(--line);border-radius:6px;padding:6px 2px;font-size:.8rem;cursor:pointer;background:#fff}
+td.num{width:32px;color:var(--grey);font-size:.82rem;vertical-align:top;padding:9px 0}
+td.txt{padding:9px 8px 9px 0;vertical-align:top}
+td.txt .hint{display:block;color:var(--grey);font-size:.82rem;margin-top:2px}
+td.ans{width:300px;padding:8px 0;vertical-align:top}
+.opts{display:flex;gap:3px}
+.opts label{flex:1;text-align:center;border:1px solid var(--line);border-radius:6px;padding:6px 2px;font-size:.72rem;line-height:1.15;cursor:pointer;background:#fff}
 .opts input{position:absolute;opacity:0;pointer-events:none}
-.opts input:checked + span{color:#fff}
-.opts label:has(input:checked){border-color:transparent}
-.opts label:has(input[value="1"]:checked){background:#78909c}
-.opts label:has(input[value="2"]:checked){background:var(--amber)}
-.opts label:has(input[value="3"]:checked){background:var(--red)}
-.progress{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 16px;
- font-size:.85rem;color:var(--grey);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.opts label:has(input:checked){background:var(--navy);color:#fff;border-color:var(--navy)}
+.opts label:has(input:checked){background:#3d5a73}
+tr.q.off{opacity:.35;pointer-events:none}
+.progress{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 16px;font-size:.85rem;color:var(--grey);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .progress b{color:var(--navy)}
-button.main{border:0;border-radius:22px;padding:10px 20px;font:inherit;font-weight:700;color:#fff;
- background:linear-gradient(135deg,#00aeef,#635e96);cursor:pointer}
+button.main{border:0;border-radius:22px;padding:10px 20px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,#00aeef,#635e96);cursor:pointer}
 button.main[disabled]{opacity:.45;cursor:default}
 #results{display:none;margin-top:26px;border:1px solid var(--line);border-radius:14px;padding:18px}
 #results.on{display:block}
-.res-row{margin:10px 0}
-.res-head{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
-.res-head span.k{font-weight:700}
-.track{height:9px;background:#eceff1;border-radius:5px;overflow:hidden;margin-top:4px}
+.res-row{margin:14px 0}
+.res-head{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;font-weight:600;flex-wrap:wrap}
+.res-sub{font-size:.8rem;color:var(--grey);margin-top:2px}
+.track{height:9px;background:#eceff1;border-radius:5px;overflow:hidden;margin-top:5px}
 .fill{height:100%;width:0;border-radius:5px;transition:width .5s}
 .lvl-high{color:var(--red)} .lvl-mid{color:#b26a00} .lvl-low{color:#2e7d32}
 .warnbox{border:2px solid var(--navy);border-radius:10px;padding:10px 12px;margin:16px 0;font-size:.9rem}
-details{margin:18px 0;font-size:.9rem}
+details{margin:18px 0;font-size:.88rem}
 summary{cursor:pointer;font-weight:700;color:var(--navy)}
-details table{font-size:.82rem;margin-top:8px}
+details table{font-size:.8rem;margin-top:8px}
 details td,details th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
 footer{border-top:1px solid var(--line);padding:16px;text-align:center;font-size:.85rem;color:var(--grey)}
 footer a{color:#0079a8;font-weight:600;text-decoration:none;margin:0 8px}
+@media (max-width:560px){
+ td.ans{display:block;width:auto;padding:6px 0 10px}
+ td.txt{display:block;padding:8px 0 4px}
+ td.num{display:none}
+ tr.q{display:block;padding:4px 0}
+ .opts label{font-size:.8rem;padding:8px 2px}
+ h2.sec{flex-direction:column;align-items:flex-start;gap:2px}
+}
+.opts label:has(input:focus-visible){outline:3px solid #1a2b3c;outline-offset:2px}
 @media print{
  header{background:#fff;color:#000;border-bottom:2px solid #000}
- .langbar,#bar,.progress,details,footer{display:none!important}
+ .langbar,#bar,.progress,footer{display:none!important}
+ details{display:none!important}
  body{font-size:10pt}
  #results{border:1px solid #000;page-break-before:always}
  tr.q{page-break-inside:avoid}
+ .opts label{border:1px solid #999}
 }
 </style>
 </head>
@@ -140,7 +275,7 @@ footer a{color:#0079a8;font-weight:600;text-decoration:none;margin:0 8px}
  <div id="quiz"></div>
 
  <div id="results">
-  <h2 style="margin:0 0 4px;font-size:1.05rem" id="resTitle"></h2>
+  <h2 style="margin:0 0 6px;font-size:1.05rem" id="resTitle"></h2>
   <div id="resList"></div>
   <div class="warnbox" id="resWarn"></div>
   <div id="resRights"></div>
@@ -160,203 +295,261 @@ footer a{color:#0079a8;font-weight:600;text-decoration:none;margin:0 8px}
 </footer>
 
 <script>
-const QS = __DATA__;
-
-const BLOCKS = [
- {id:'adhd', qs:[1,2,3,4,5],  color:'--adhd',  ref:'ASRS-v1.1 (Part A)', refRule:'4 von 6', pct:0.6},
- {id:'asd',  qs:[6,7,8,9,10], color:'--asd',   ref:'AQ-10', refRule:'6 von 10', pct:0.6},
- {id:'dys',  qs:[11,12,13,14,15], color:'--dys', ref:'Adult Dyslexia Checklist', refRule:'-', pct:0.6},
- {id:'disc', qs:[16,17,18,19,20], color:'--disc', ref:'-', refRule:'-', pct:0.6},
- {id:'dcd',  qs:[21,22,23,24], color:'--dcd', ref:'ADC (Dyspraxie, Erwachsene)', refRule:'-', pct:0.6},
- {id:'ptsd', qs:[25,26,27,28], color:'--ptsd', ref:'PC-PTSD-5', refRule:'3 von 5', pct:0.6},
- {id:'anx',  qs:[29,30,31,32], color:'--anx',  ref:'GAD-7', refRule:'ab 10 von 21', pct:0.6},
- {id:'ocd',  qs:[33,34,35,36], color:'--ocd',  ref:'OCI-R', refRule:'ab 21 von 72', pct:0.6},
- {id:'sen',  qs:[37,38,39,40], color:'--sen',  ref:'GSQ', refRule:'oberes Quartil', pct:0.6}
-];
+const DB = __DATA__;
+const ITEMS = DB.items, BLOCKS = DB.blocks;
+const TOTAL = ITEMS.length;
 
 const T = {
- de: {
+ de:{
   tagline:'Screening auf Neurodivergenz · kostenlos · anonym',
-  intro:'<strong>40 Fragen, etwa 6 Minuten.</strong> Der Test ersetzt keine Diagnose. Er zeigt dir nur, in welchen Bereichen es Sinn macht, weiterzuschauen. Deine Antworten bleiben im Browser und werden nirgendwo gespeichert.',
-  secNames:{adhd:'ADHS',asd:'Autismus-Spektrum',dys:'Dyslexie',disc:'Dyskalkulie',dcd:'Dyspraxie',ptsd:'Trauma / C-PTSD',anx:'Angststörung',ocd:'Zwangsstörung',sen:'Sensorische Verarbeitung'},
-  ans:['Nein','Manchmal','Ja'],
-  prog:n=>n+' von 40 beantwortet', btn:'Auswertung ansehen', done:'Auswertung',
-  resTitle:'Dein Ergebnis',
-  lv:{high:'Starke Hinweise',mid:'Hinweise vorhanden',low:'Geringe Hinweise'},
-  count:(y,s,n)=>y+' von '+n+' mit "Ja"',
-  warn:'<strong>Das ist keine Diagnose.</strong> Ein Screening zeigt nur eine Richtung. Für eine Diagnose brauchst du eine Ärztin, einen Arzt oder eine Psychotherapeutin. Bei akuten Beschwerden: 116117, im Notfall 112.',
-  why:'Warum diese Schwellen?',
-  whyIntro:'Die Schwellen sind an die Zählregeln etablierter Screenings angelehnt. <strong>Dieser Test selbst ist nicht validiert.</strong> Die Werte sind vorläufig und werden angepasst, sobald eigene Daten vorliegen.',
-  whyHead:['Bereich','angelehnt an','Zählregel dort','Schwelle hier'],
-  howTo:'So entsteht eine echte Validierung: 1) mindestens 100 Personen füllen den Test aus. 2) Ein Teil von ihnen hat später eine klinische Diagnose. 3) Man vergleicht: Wie oft lag der Test richtig (Sensitivität) und wie oft alarmiert er ohne Grund (falsch positiv). Danach werden die Schwellen verschoben. Bis dahin sind sie Schätzungen.',
-  rights:'<strong>Mit einer offiziellen Diagnose bekommst du Rechte:</strong> Nachteilsausgleich, Schutz vor Kündigung, Hilfsmittel, Therapie über die Krankenkasse. Das gilt für alle in Deutschland, unabhängig von der Staatsangehörigkeit.'
+  intro:'<strong>47 Fragen, etwa 8 Minuten.</strong> Vier Bereiche nutzen etablierte Kurz-Screener (ASRS, AQ-10, GAD-7, PC-PTSD-5) mit den dort veröffentlichten Auswertregeln. Vier weitere Bereiche sind vorläufig. Das ist keine Diagnose. Deine Antworten bleiben im Browser.',
+  ans:['Nein','Manchmal','Ja'], yes:'Ja', no:'Nein',
+  prog:n=>n+' von '+TOTAL+' beantwortet', btn:'Auswertung ansehen',
+  resTitle:'Dein Ergebnis', gate:'Haben Sie jemals etwas Derartiges erlebt?',
+  lv:{high:'Auffällig',mid:'Grenzbereich',low:'Unauffällig'},
+  lvNa:'Nicht zutreffend (kein Trauma berichtet)',
+  interpret:{
+   asrs:'ASRS-v1.1, Teil A: ab 4 von 6 markierten Antworten gilt der Screen als positiv.',
+   aq10:'AQ-10: ab 6 von 10 Punkten wird eine fachliche Abklärung empfohlen (NICE CG142).',
+   gad7:'GAD-7: 5-9 leicht, 10-14 mittel, 15-21 schwer.',
+   pcptsd:'PC-PTSD-5: ab 4 von 5 gilt der Screen als positiv (VA-Empfehlung).',
+   count:'Vorlaeufige Schwelle: mindestens 60 Prozent der Fragen mit "Ja". Nicht validiert.'
+  },
+  score:(a,b)=>a+' von '+b,
+  warn:'<strong>Das ist keine Diagnose.</strong> Ein Screening zeigt nur eine Richtung. Fuer eine Diagnose brauchst du eine Ärztin, einen Arzt oder eine Psychotherapeutin. Bei akuten Beschwerden: 116117, im Notfall 112.',
+  why:'Methode, Quellen und Grenzen',
+  whyHead:['Bereich','Instrument','Auswertung','Schwelle'],
+  whyIntro:'Die Bereiche ADHS, Autismus, Angst und Trauma verwenden etablierte Screening-Instrumente mit den dort veröffentlichten Auswertregeln. Die deutschen und ukrainischen Fassungen sind eigene Übersetzungen und nicht validiert; verbindlich ist die englische Originalfassung.',
+  licenses:'Quellen: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, frei für klinische und Forschungsnutzung, Quellenangabe erforderlich) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; Autism Research Centre, frei für Non-Profit-Nutzung) · GAD-7 (Spitzer et al. 2006; freie Nutzung mit Quellenangabe) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, Public Domain). Die Bereiche Dyslexie, Dyskalkulie, Dyspraxie und Sensorik sind eigene Fragen ohne Validierung.',
+  rights:'<strong>Mit einer offiziellen Diagnose bekommst du Rechte:</strong> Nachteilsausgleich, Schutz vor Kündigung, Hilfsmittel, Therapie über die Krankenkasse. Das gilt für alle in Deutschland, unabhaengig von der Staatsangehoerigkeit.'
  },
- en: {
+ en:{
   tagline:'Neurodivergence screening · free · anonymous',
-  intro:'<strong>40 questions, about 6 minutes.</strong> This is not a diagnosis. It only shows in which areas it makes sense to look further. Your answers stay in the browser and are not stored anywhere.',
-  secNames:{adhd:'ADHD',asd:'Autism spectrum',dys:'Dyslexia',disc:'Dyscalculia',dcd:'Dyspraxia',ptsd:'Trauma / C-PTSD',anx:'Anxiety',ocd:'OCD',sen:'Sensory processing'},
-  ans:['No','Sometimes','Yes'],
-  prog:n=>n+' of 40 answered', btn:'See result', done:'Result',
-  resTitle:'Your result',
-  lv:{high:'Strong indication',mid:'Some indication',low:'Little indication'},
-  count:(y,s,n)=>y+' of '+n+' answered "Yes"',
+  intro:'<strong>47 questions, about 8 minutes.</strong> Four areas use established short screeners (ASRS, AQ-10, GAD-7, PC-PTSD-5) with their published scoring rules. Four more areas are provisional. This is not a diagnosis. Your answers stay in the browser.',
+  ans:['No','Sometimes','Yes'], yes:'Yes', no:'No',
+  prog:n=>n+' of '+TOTAL+' answered', btn:'See result',
+  resTitle:'Your result', gate:'Have you ever experienced this kind of event?',
+  lv:{high:'Positive screen',mid:'Borderline',low:'Negative'},
+  lvNa:'Not applicable (no trauma reported)',
+  interpret:{
+   asrs:'ASRS-v1.1 Part A: 4 or more marked answers means a positive screen.',
+   aq10:'AQ-10: 6 or more points suggests referral for specialist assessment (NICE CG142).',
+   gad7:'GAD-7: 5-9 mild, 10-14 moderate, 15-21 severe.',
+   pcptsd:'PC-PTSD-5: 4 or more of 5 is a positive screen (VA recommendation).',
+   count:'Provisional threshold: at least 60 percent of items answered "Yes". Not validated.'
+  },
+  score:(a,b)=>a+' of '+b,
   warn:'<strong>This is not a diagnosis.</strong> A screening only shows a direction. For a diagnosis you need a doctor or a psychotherapist. In acute distress call 116117, in an emergency 112.',
-  why:'Why these thresholds?',
-  whyIntro:'The thresholds follow the counting rules of established screeners. <strong>This test itself is not validated.</strong> The values are provisional and will be adjusted once own data exist.',
-  whyHead:['Area','based on','rule there','threshold here'],
-  howTo:'How real validation works: 1) at least 100 people complete the test. 2) Some of them later receive a clinical diagnosis. 3) You compare: how often the test was right (sensitivity) and how often it alarmed without reason (false positives). Then the thresholds move. Until then they are estimates.',
+  why:'Method, sources and limits',
+  whyHead:['Area','Instrument','Scoring','Threshold'],
+  whyIntro:'The areas ADHD, autism, anxiety and trauma use established screening instruments with their published scoring rules. The German and Ukrainian versions are our own translations and are not validated; the English original is authoritative.',
+  licenses:'Sources: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, free for clinical and research use with citation) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; Autism Research Centre, free for non-profit use) · GAD-7 (Spitzer et al. 2006; free to use with citation) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, public domain). Dyslexia, dyscalculia, dyspraxia and sensory items are our own, not validated.',
   rights:'<strong>An official diagnosis gives you rights:</strong> workplace adjustments, protection from dismissal, aids, therapy covered by health insurance. This applies to everyone in Germany, regardless of citizenship.'
  },
- uk: {
+ uk:{
   tagline:'Скринінг нейровідмінності · безкоштовно · анонімно',
-  intro:'<strong>40 питань, приблизно 6 хвилин.</strong> Це не діагноз. Тест лише показує, у яких сферах має сенс дивитися далі. Відповіді залишаються у браузері й ніде не зберігаються.',
-  secNames:{adhd:'СДУГ',asd:'Аутистичний спектр',dys:'Дислексія',disc:'Дискалькулія',dcd:'Диспраксія',ptsd:'Травма / К-ПТСР',anx:'Тривожність',ocd:'ОКР',sen:'Сенсорна обробка'},
-  ans:['Ні','Іноді','Так'],
-  prog:n=>n+' з 40 відповідей', btn:'Показати результат', done:'Результат',
-  resTitle:'Твій результат',
-  lv:{high:'Сильні ознаки',mid:'Є ознаки',low:'Мало ознак'},
-  count:(y,s,n)=>y+' з '+n+' відповідей "Так"',
+  intro:'<strong>47 питань, приблизно 8 хвилин.</strong> Чотири сфери використовують відомі короткі скринінги (ASRS, AQ-10, GAD-7, PC-PTSD-5) з їхніми опублікованими правилами підрахунку. Ще чотири сфери попередні. Це не діагноз. Відповіді залишаються у браузері.',
+  ans:['Ні','Іноді','Так'], yes:'Так', no:'Ні',
+  prog:n=>n+' з '+TOTAL+' відповідей', btn:'Показати результат',
+  resTitle:'Твій результат', gate:'Чи траплялося з вами щось подібне?',
+  lv:{high:'Позитивний скринінг',mid:'Межова зона',low:'Негативно'},
+  lvNa:'Не стосується (травми не вказано)',
+  interpret:{
+   asrs:'ASRS-v1.1, частина A: 4 або більше позначених відповідей = позитивний скринінг.',
+   aq10:'AQ-10: від 6 з 10 балів рекомендується фахова консультація (NICE CG142).',
+   gad7:'GAD-7: 5-9 легка, 10-14 помірна, 15-21 тяжка тривожність.',
+   pcptsd:'PC-PTSD-5: від 4 з 5 — позитивний скринінг (рекомендація VA).',
+   count:'Попередній поріг: щонайменше 60 відсотків питань з відповіддю "Так". Не валідовано.'
+  },
+  score:(a,b)=>a+' з '+b,
   warn:'<strong>Це не діагноз.</strong> Скринінг показує лише напрямок. Для діагнозу потрібен лікар або психотерапевт. При гострих станах: 116117, у невідкладному випадку 112.',
-  why:'Чому такі пороги?',
-  whyIntro:'Пороги орієнтуються на правила підрахунку відомих скринінгів. <strong>Цей тест сам не валідований.</strong> Значення попередні й будуть змінені, коли з’являться власні дані.',
-  whyHead:['Сфера','орієнтир','правило там','поріг тут'],
-  howTo:'Як робиться справжня валідація: 1) щонайменше 100 людей проходять тест. 2) Частина з них пізніше отримує клінічний діагноз. 3) Порівнюють: як часто тест мав рацію (чутливість) і як часто тривожив без причини (хибно позитивні). Після цього пороги зсувають. До того це оцінки.',
+  why:'Метод, джерела та межі',
+  whyHead:['Сфера','Інструмент','Підрахунок','Поріг'],
+  whyIntro:'Сфери СДУГ, аутизму, тривожності й травми використовують відомі скринінгові інструменти з їхніми опублікованими правилами. Німецька та українська версії — власний переклад і не валідовані; авторитетною є англійська оригінальна версія.',
+  licenses:'Джерела: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, вільно для клінічного й дослідницького використання з посиланням) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; Autism Research Centre, вільно для неприбуткового використання) · GAD-7 (Spitzer et al. 2006; вільно з посиланням) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, суспільне надбання). Дислексія, дискалькулія, диспраксія й сенсорика — власні питання без валідації.',
   rights:'<strong>З офіційним діагнозом ти отримуєш права:</strong> компенсацію недоліків, захист від звільнення, допоміжні засоби, терапію від страховки. Це діє для всіх у Німеччині незалежно від громадянства.'
  }
 };
 
-let LANG = 'de';
+let LANG='de';
 
-function val(n){
- const el = document.querySelector('input[name="q'+n+'"]:checked');
- return el ? parseInt(el.value,10) : 0;
+function optsFor(it){
+ if(it.scale==='asrs') return [[1,'Nie','Never','Ніколи'],[2,'Selten','Rarely','Рідко'],[3,'Manchmal','Sometimes','Іноді'],[4,'Oft','Often','Часто'],[5,'Sehr oft','Very often','Дуже часто']];
+ if(it.scale==='aq') return [[1,'Stimme voll zu','Definitely agree','Цілком згоден'],[2,'Stimme eher zu','Slightly agree','Скоріше згоден'],[3,'Stimme eher nicht zu','Slightly disagree','Скоріше не згоден'],[4,'Stimme gar nicht zu','Definitely disagree','Зовсім не згоден']];
+ if(it.scale==='gad') return [[0,'Überhaupt nicht','Not at all','Зовсім ні'],[1,'An einzelnen Tagen','Several days','Кілька днів'],[2,'An mehr als der Hälfte der Tage','More than half the days','Більше половини днів'],[3,'Beinahe jeden Tag','Nearly every day','Майже щодня']];
+ if(it.scale==='yesno') return [[0,'Nein','No','Ні'],[1,'Ja','Yes','Так']];
+ return [[1,'Nein','No','Ні'],[2,'Manchmal','Sometimes','Іноді'],[3,'Ja','Yes','Так']];
 }
-function answered(){
- let c=0; for(let i=1;i<=40;i++) if(document.querySelector('input[name="q'+i+'"]:checked')) c++;
+function val(q){
+ const el=document.querySelector('input[name="q'+q+'"]:checked');
+ return el?parseInt(el.value,10):null;
+}
+function answeredCount(){
+ let c=0; ITEMS.forEach(function(it){ if(val(it.q)!==null) c++; });
  return c;
 }
-function needHigh(n){ return Math.ceil(0.6*n); }
-
-function levelOf(b){
- let y=0,s=0,sum=0;
- b.qs.forEach(function(q){ const v=val(q); sum+=v; if(v===3)y++; else if(v===2)s++; });
- const need=needHigh(b.qs.length);
- let lv='low';
- if(y>=need) lv='high';
- else if(y>=2 || (y+s)>=need) lv='mid';
- return {y:y,s:s,sum:sum,need:need,lv:lv,n:b.qs.length};
-}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
 function render(){
  const t=T[LANG];
- document.documentElement.lang = LANG;
- document.getElementById('tagline').textContent = t.tagline;
- document.getElementById('intro').innerHTML = t.intro;
- document.getElementById('resTitle').textContent = t.resTitle;
- document.getElementById('resWarn').innerHTML = t.warn;
- document.getElementById('resRights').innerHTML = t.rights;
- document.getElementById('whyTitle').textContent = t.why;
- document.getElementById('whyBody').innerHTML = whyHtml(t);
-
- document.querySelectorAll('#langbar button').forEach(function(b){
-   b.classList.toggle('on', b.dataset.lang===LANG);
- });
+ document.documentElement.lang=LANG;
+ document.getElementById('tagline').textContent=t.tagline;
+ document.getElementById('intro').innerHTML=t.intro;
+ document.getElementById('resTitle').textContent=t.resTitle;
+ document.getElementById('resWarn').innerHTML=t.warn;
+ document.getElementById('resRights').innerHTML=t.rights;
+ document.getElementById('whyTitle').textContent=t.why;
+ document.getElementById('whyBody').innerHTML=whyHtml(t);
+ document.querySelectorAll('#langbar button').forEach(function(b){ b.classList.toggle('on',b.dataset.lang===LANG); });
 
  const quiz=document.getElementById('quiz');
  quiz.innerHTML='';
+ const seen={};
  BLOCKS.forEach(function(b){
-   const h=document.createElement('h2');
-   h.className='sec';
-   h.style.background='var('+b.color+')';
-   h.textContent=t.secNames[b.id]+' ('+b.qs[0]+'-'+b.qs[b.qs.length-1]+')';
-   quiz.appendChild(h);
-   const tb=document.createElement('table');
-   b.qs.forEach(function(qn){
-     const it=QS[qn-1];
-     const tr=document.createElement('tr'); tr.className='q';
-     const txt = LANG==='uk'? it.uk : (LANG==='en'? it.en : it.de);
-     const hint = LANG==='uk'? it.nu : (LANG==='en'? it.ne : it.nd);
-     tr.innerHTML='<td class="num">'+qn+'</td>'+
-       '<td class="txt">'+esc(txt)+'</td>'+
-       '<td class="ans"><div class="opts">'+
-        [1,2,3].map(function(v){
-          return '<label><input type="radio" name="q'+qn+'" value="'+v+'">'+
-                 '<span>'+esc(t.ans[v-1])+'</span></label>';
-        }).join('')+'</div></td>';
-     tb.appendChild(tr);
-   });
-   quiz.appendChild(tb);
+  const its=ITEMS.filter(function(i){return i.b===b.id;});
+  const h=document.createElement('h2');
+  h.className='sec'; h.style.background=b.color;
+  const range=its[0].q+'-'+its[its.length-1].q;
+  h.innerHTML='<span>'+esc(b.name[LANG]||b.name.en)+' ('+range+')</span><small>'+esc(metaFor(b,t))+'</small>';
+  quiz.appendChild(h);
+  var stemTxt=null;
+  if(b.stem) stemTxt=b.stem[LANG]||b.stem.en;
+  else if(b.id==='ptsd') stemTxt=its[0][LANG]||its[0].en;
+  if(stemTxt){ var sd=document.createElement('div'); sd.className='stem'; sd.textContent=stemTxt; quiz.appendChild(sd); }
+  const tb=document.createElement('table');
+  its.forEach(function(it){
+   const tr=document.createElement('tr'); tr.className='q'; tr.dataset.q=it.q;
+   const opts=optsFor(it);
+   const qtext=it.gate?t.gate:(it[LANG]||it.en);
+   tr.innerHTML='<td class="num">'+it.q+'</td><td class="txt">'+esc(qtext)+
+     ((!it.gate&&it['n'+LANG[0]])?'<span class="hint">'+esc(it['n'+LANG[0]])+'</span>':'')+'</td>'+
+     '<td class="ans"><div class="opts">'+opts.map(function(o){
+       return '<label><input type="radio" name="q'+it.q+'" value="'+o[0]+'"><span>'+esc(LANG==='uk'?o[3]:(LANG==='en'?o[2]:o[1]))+'</span></label>';
+     }).join('')+'</div></td>';
+   tb.appendChild(tr);
+  });
+  quiz.appendChild(tb);
  });
- quiz.querySelectorAll('input[type=radio]').forEach(function(r){
-   r.addEventListener('change', update);
+ quiz.querySelectorAll('input[type=radio]').forEach(function(r){ r.addEventListener('change',update); });
+ gateUpdate();
+}
+function metaFor(b,t){
+ if(b.type==='asrs') return 'ASRS-v1.1: 4/6';
+ if(b.type==='aq10') return 'AQ-10: 6/10';
+ if(b.type==='gad7') return 'GAD-7: 5 / 10 / 15';
+ if(b.type==='pcptsd') return 'PC-PTSD-5: 4/5';
+ return t.interpret.count.split('.')[0];
+}
+function gateUpdate(){
+ const g=ITEMS.filter(function(i){return i.gate;})[0];
+ const el=document.querySelector('input[name="q'+g.q+'"]:checked');
+ const no=!!el && parseInt(el.value,10)===0;
+ ITEMS.filter(function(i){return i.b==='ptsd'&&!i.gate;}).forEach(function(it){
+   const tr=document.querySelector('tr[data-q="'+it.q+'"]');
+   if(!tr) return;
+   tr.classList.toggle('off',no);
+   tr.querySelectorAll('input').forEach(function(inp){ inp.disabled=no; });
+   if(no){ const r0=tr.querySelector('input[value="0"]'); if(r0) r0.checked=true; }
  });
- update();
 }
-function whyHtml(t){
- let rows=BLOCKS.map(function(b){
-   const n=b.qs.length, need=needHigh(n);
-   return '<tr><td>'+t.secNames[b.id]+'</td><td>'+b.ref+'</td><td>'+b.refRule+'</td><td>'+need+' von '+n+'</td></tr>';
- }).join('');
- return '<p>'+t.whyIntro+'</p><table><thead><tr>'+
-   t.whyHead.map(function(x){return '<th>'+x+'</th>';}).join('')+
-   '</tr></thead><tbody>'+rows+'</tbody></table><p style="margin-top:10px">'+t.howTo+'</p>';
+
+function blockResult(b){
+ const its=ITEMS.filter(function(i){return i.b===b.id;});
+ if(b.type==='asrs'){
+  let n=0; its.forEach(function(it){ const v=val(it.q); if(v&&it.shade.indexOf(v)>=0) n++; });
+  return {num:n,den:6,cut:4,lv:n>=4?'high':(n>=2?'mid':'low')};
+ }
+ if(b.type==='aq10'){
+  let n=0; its.forEach(function(it){ const v=val(it.q); if(v===null) return;
+    const pos = it.rev>0 ? (v<=2) : (v>=3);
+    if(pos) n++; });
+  return {num:n,den:10,cut:6,lv:n>=6?'high':(n>=4?'mid':'low')};
+ }
+ if(b.type==='gad7'){
+  let n=0; its.forEach(function(it){ const v=val(it.q); if(v!==null) n+=v; });
+  return {num:n,den:21,cut:10,lv:n>=15?'high':(n>=10?'high':(n>=5?'mid':'low'))};
+ }
+ if(b.type==='pcptsd'){
+  const gate=its[0];
+  const gv=val(gate.q);
+  if(gv===0) return {na:true};
+  let n=0; its.forEach(function(it){ if(it.gate) return; const v=val(it.q); if(v===1) n++; });
+  return {num:n,den:5,cut:4,lv:n>=4?'high':(n>=3?'mid':'low')};
+ }
+ let y=0,s=0;
+ its.forEach(function(it){ const v=val(it.q); if(v===3)y++; else if(v===2)s++; });
+ const need=Math.ceil(its.length*0.6);
+ return {num:y,den:its.length,cut:need,lv:y>=need?'high':((y>=2||(y+s)>=need)?'mid':'low')};
 }
-function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
 function update(){
  const t=T[LANG];
- const n=answered();
- document.getElementById('progText').innerHTML='<b>'+n+'</b>/40 · '+t.prog(n);
- const btn=document.getElementById('bar');
- btn.disabled = n<40;
- btn.textContent = t.btn;
+ gateUpdate();
+ const n=answeredCount();
+ document.getElementById('progText').innerHTML='<b>'+n+'</b>/'+TOTAL+' · '+t.prog(n);
+ const btn=document.getElementById('bar'); btn.disabled=n<TOTAL; btn.textContent=t.btn;
+ const res=document.getElementById('results');
+ if(n<TOTAL){ res.classList.remove('on'); return; }
 
- if(n<40){ document.getElementById('results').classList.remove('on'); return; }
- const list=document.getElementById('resList');
- list.innerHTML='';
+ const list=document.getElementById('resList'); list.innerHTML='';
  BLOCKS.forEach(function(b){
-   const r=levelOf(b);
-   const pct=Math.round(((r.y + 0.5*r.s)/r.n)*100);
-   const color = r.lv==='high' ? 'var(--red)' : (r.lv==='mid' ? 'var(--amber)' : 'var(--green)');
-   const div=document.createElement('div');
-   div.className='res-row';
-   div.innerHTML='<div class="res-head"><span>'+esc(t.secNames[b.id])+'</span>'+
-     '<span class="k lvl-'+r.lv+'">'+t.lv[r.lv]+' · '+t.count(r.y,r.s,r.n)+'</span></div>'+
-     '<div class="track"><div class="fill" style="background:'+color+'"></div></div>';
-   list.appendChild(div);
-   div.querySelector('.fill').style.width = pct+'%';
+  const r=blockResult(b);
+  const div=document.createElement('div'); div.className='res-row';
+  if(r.na){
+   div.innerHTML='<div class="res-head"><span>'+esc(b.name[LANG])+'</span><span class="k lvl-low">'+t.lvNa+'</span></div>';
+   list.appendChild(div); return;
+  }
+  const pct=Math.round((r.num/r.den)*100);
+  const color=r.lv==='high'?'var(--red)':(r.lv==='mid'?'var(--amber)':'var(--green)');
+  div.innerHTML='<div class="res-head"><span>'+esc(b.name[LANG])+'</span>'+
+    '<span class="k lvl-'+r.lv+'">'+t.lv[r.lv]+' · '+t.score(r.num,r.den)+'</span></div>'+
+    '<div class="res-sub">'+esc(t.interpret[b.type])+'</div>'+
+    '<div class="track"><div class="fill" style="background:'+color+'"></div></div>';
+  list.appendChild(div);
+  div.querySelector('.fill').style.width=pct+'%';
  });
- document.getElementById('results').classList.add('on');
+ res.classList.add('on');
 }
 
-document.getElementById('langbar').addEventListener('click', function(e){
+function whyHtml(t){
+ const rows=BLOCKS.map(function(b){
+  const its=ITEMS.filter(function(i){return i.b===b.id;});
+  let inst='eigene Fragen', sc='-', cut='-';
+  if(b.type==='asrs'){inst='ASRS-v1.1 Teil A';sc='4 von 6 markiert';cut='4 / 6';}
+  if(b.type==='aq10'){inst='AQ-10';sc='Punkte 0-10';cut='6 / 10';}
+  if(b.type==='gad7'){inst='GAD-7';sc='Summe 0-21';cut='5 / 10 / 15';}
+  if(b.type==='pcptsd'){inst='PC-PTSD-5';sc='Anzahl Ja 0-5';cut='4 / 5';}
+  if(b.type==='count'){sc='mind. 60% Ja';cut='60%';}
+  return '<tr><td>'+esc(b.name[LANG])+'</td><td>'+inst+'</td><td>'+sc+'</td><td>'+cut+'</td></tr>';
+ }).join('');
+ return '<p>'+t.whyIntro+'</p><table><thead><tr>'+
+   t.whyHead.map(function(x){return '<th>'+x+'</th>';}).join('')+
+   '</tr></thead><tbody>'+rows+'</tbody></table><p style="margin-top:10px">'+t.licenses+'</p>';
+}
+
+document.getElementById('langbar').addEventListener('click',function(e){
  const b=e.target.closest('button'); if(!b) return;
  const l=b.dataset.lang; if(l===LANG) return;
- const answers={};
- for(let i=1;i<=40;i++){ const el=document.querySelector('input[name="q'+i+'"]:checked'); if(el) answers[i]=el.value; }
- LANG=l;
- render();
- for(const k in answers){
-   const el=document.querySelector('input[name="q'+k+'"][value="'+answers[k]+'"]');
-   if(el){ el.checked=true; }
+ const save={}; ITEMS.forEach(function(it){ const v=val(it.q); if(v!==null) save[it.q]=v; });
+ LANG=l; render();
+ for(const q in save){
+   const el=document.querySelector('input[name="q'+q+'"][value="'+save[q]+'"]');
+   if(el) el.checked=true;
  }
- update();
+ gateUpdate(); update();
 });
-
-document.getElementById('bar').addEventListener('click', function(){
+document.getElementById('bar').addEventListener('click',function(){
  document.getElementById('results').scrollIntoView({behavior:'smooth'});
 });
-
 (function(){
  const nav=(navigator.language||'de').slice(0,2).toLowerCase();
- LANG = nav==='uk' ? 'uk' : (nav==='de' ? 'de' : 'en');
- render();
+ LANG = nav==='uk'?'uk':(nav==='de'?'de':'en');
+ render(); update();
 })();
 </script>
 </body>
 </html>
 """
-
 html = HTML.replace('__DATA__', DATA)
-open(OUT, 'w', encoding='utf-8', newline='\n').write(html)
-print('written', OUT, os.path.getsize(OUT), 'bytes')
+open('index.html','w',encoding='utf-8',newline='\n').write(html)
+print('written index.html', os.path.getsize('index.html'))

@@ -1,0 +1,90 @@
+QA review complete. I ran the page in a DOM (jsdom) with instrumentation, diffed a clean rebuild, and pulled the four primary-source documents directly. Findings below are evidence-backed; where I couldn't verify something I say so.
+
+================================================================
+BLOCKING
+================================================================
+
+B1. PC-PTSD-5: the validated timeframe clause "In the past month, have you..." is dropped in all three languages.
+File: build.py:106-132 (PTSD_STEM + PTSD5 list); rendered at index.html:112 (DB items q24-29).
+What: The gate stem ends at "Have you ever experienced this kind of event?" and the five symptoms start directly at "Had nightmares about the event(s)...?". The official VA instrument frames all five items with "In the past month, have you...". A full-text search of index.html for "past month" / "letzten Monat" / "минул" returns 0 hits.
+Source (fetched): https://www.ptsd.va.gov/professional/assessment/screens/pc-ptsd.asp -> "If yes, please answer the questions below. In the past month, have you... Had nightmares about the event(s)...".
+Why it matters: the five sub-items are verbatim, but the reference window (past month) is gone. Users will answer about lifetime/"ever" symptoms (the gate is lifetime), which inflates positives and makes the "4 of 5 = positive screen (VA recommendation)" claim at index.html:152/175 not the actual validated administration. This is exactly the "dropped clause" case the brief asks to catch.
+
+B2. "Method, sources and limits" table is hard-coded in German on the English and Ukrainian pages.
+File: index.html:331-336 (function whyHtml); source build.py:517-522.
+What: the cell values are literal German strings regardless of LANG: "ASRS-v1.1 Teil A", "4 von 6 markiert", "Punkte 0-10", "Summe 0-21", "Anzahl Ja 0-5", "mind. 60% Ja", "eigene Fragen". Only the column headers are localized (t.whyHead).
+Evidence: switching to EN in the harness renders whyBody = "...ADHD | ASRS-v1.1 Teil A | 4 von 6 markiert | 4 / 6 | ... Punkte 0-10 ... Anzahl Ja 0-5 ... mind. 60% Ja ...".
+Why it matters: the product is sold as trilingual; the entire provenance/scoring-explanation section (the part that names instruments and rules) is German-only for EN and UK users.
+
+================================================================
+SHOULD FIX
+================================================================
+
+S1. GAD-7: documented three bands are collapsed to two.
+File: index.html:284 (build.py:470): `lv:n>=15?'high':(n>=10?'high':(n>=5?'mid':'low'))`.
+Verified by execution: sum 14 -> `{"num":14,"den":21,"cut":10,"lv":"high"}`. But the on-page interpretation (index.html:151) says "10-14 moderate, 15-21 severe". So a moderate score (10-14) is displayed with the identical "Auffällig / Positive screen" label as severe (15-21). Summation itself (0-21) is correct; this is a band/label mapping defect, not an off-by-one.
+
+S2. PC-PTSD gate switched No -> Yes leaves stale auto-"No" answers on the 5 symptoms.
+File: index.html:266-267 (build.py:452-453): when gate=No it sets `r0.checked=true` on q25-29 but never clears it on the way back.
+Verified: gate=No fills q25-29 with value "0"; flipping gate to Yes leaves them "0"/now-enabled, and blockResult returns `{"num":0,"lv":"low"}` without the user answering. A user who actually has symptoms gets a false "Negative".
+
+S3. Address register inconsistent (formal in items, informal in UI) — DE and UK.
+File: items index.html:112 (build.py:42-132) use "Sie"/"Ihnen"; UI index.html:119 "Deine Antworten", 133 "brauchst du", 138 "bekommst du" use "du". Same in Ukrainian: items use "вам/ви" (q1 "вам важко"), UI uses "твій результат / ти отримуєш" (index.html:167,184). Mixed Sie/du and ви/ти on one page.
+
+S4. Print: selected answers become invisible.
+File: print CSS index.html:65-73; selected-state style index.html:34-35.
+What: checked label = `color:#fff` on background `#3d5a73`. The print block overrides the border but not the color, and there is no `print-color-adjust:exact`/`-webkit-print-color-adjust` anywhere (grep = 0). With default browser print settings (backgrounds off) the navy fill is dropped, leaving white label text on white paper — the selected answer is unreadable. Results themselves print on their own page (index.html:70, `page-break-before:always`) and nav is hidden (index.html:67), so only this part is broken.
+
+S5. PC-PTSD-5 is labelled "Trauma / C-PTSD" — instrument mismatch.
+File: block name build.py:177, rendered index.html:112 (`"name":{"de":"Trauma / C-PTSD","en":"Trauma / C-PTSD","uk":"Травма / К-ПТСР"}`).
+What: PC-PTSD-5 is a DSM-5 PTSD screen, not an ICD-11 Complex-PTSD screen. The method section correctly names PC-PTSD-5 (index.html:335), but the block header implies C-PTSD. Misleading claim for a clinical-adjacent product.
+
+S6. German umlaut typos (ASCII ae/oe/ue) that slipped through next to correctly accented words.
+File: index.html:130 "Vorlaeufige", 133 "Fuer eine Diagnose ... Ärztin" (mixed within one sentence), 138 "unabhaengig", "Staatsangehoerigkeit" — while the same strings use "veröffentlicht", "vorläufig", "Kündigung", "über", "für" correctly elsewhere (e.g. index.html:119,138). Visible to German users on a public page.
+
+================================================================
+NICE TO HAVE
+================================================================
+
+N1. The gate question is printed twice. Stem at index.html:231 is the full q24 text (ends "...experienced this kind of event?"), and the gate row at index.html:237 shows t.gate = the same sentence again. Confirmed in the EN render: stem ends with "Have you ever experienced this kind of event?" and the q24 row is identical.
+
+N2. Ukrainian provisional-item glitches (index.html:112, from assets/items_provisional.json):
+- q31 uk: "Треба перечитати кілька разів щоб зрозуміли" — grammatically wrong, should be "щоб зрозуміти".
+- q43 nu hint: "зтрачаєш і те, і те" — misspelling, should be "втрачаєш".
+- q45 uk: "Певний одяг, швів або тканина" — case disagreement ("швів" -> "шви").
+- q46 uk: "поки це не стає гостро" — awkward/mismatched; e.g. "поки це не стане дуже сильним".
+- q39 uk uses "PIN-коди" (Latin) while its hint uses "пін" — inconsistent, and the only mixed-script token found in the whole file.
+
+N3. Fonts have no Cyrillic subset. assets/fonts.css:9 and :18 unicode-ranges cover U+0000-00FF and U+0100-02BA etc.; neither includes U+0400-04FF. So Ukrainian text falls back to the system font (Outfit is not applied to Cyrillic), making the UK page typographically different from DE/EN. (I could not decode the .woff2 cmap — no Brotli module — but the unicode-range alone is decisive for browser selection.)
+
+N4. Dead code: build.py:28-40 defines S_ASRS/S_AQ/S_GAD/S_YESNO/S_PROV which are never used (optsFor hard-codes identical arrays at build.py:376-381); index.html:221 `const seen={}` unused; T.ans/T.yes/T.no unused; duplicate CSS index.html:34-35 (second `:has(input:checked)` rule overrides the background of the first).
+
+N5. Unused shipped assets: assets/qr-telegram.png and branding/logo.png are never referenced by index.html or impressum.html (grep for qr-telegram/telegram/logo.png = none).
+
+N6. German grammar: ASRS item 5 (build.py:55 / index.html:112) "schwer abzuwarten" is missing the comma ("schwer, abzuwarten").
+
+N7. Print hides `details` (method/sources) and `footer` (index.html:67-68), so a printed result sheet carries no source attribution and no Impressum link.
+
+N8. The page is JS-only (intro/quiz empty until render() runs, index.html:88-89). With JS disabled or a script error, the user gets a blank body. Acceptable for a SPA, but worth a <noscript> notice.
+
+================================================================
+VERIFIED CLEAN (for balance)
+================================================================
+- ASRS-v1.1 Part A wording: the six English strings match the add.org PDF verbatim (items 1,2,3,16,17,18 of the checklist). Shading logic correct: 1-3 = Sometimes/Often/Very often, 4-6 = Often/Very often; >=4 positive (executed: all-Often -> 6/6 high; all-Sometimes -> 3/6 mid).
+- AQ-10 wording verbatim; scoring correct (agree on 1,7,8,10; disagree on 2,3,4,5,6,9). Executed: all "slightly disagree" -> 6/10 high; all "definitely agree" -> 4/10 mid.
+- GAD-7 wording and item scoring verbatim/correct (0-3 per item, sum 0-21).
+- PC-PTSD gate logic correct: gate No -> blockResult {na:true} and the 5 items are not counted; gate not double-counted as a symptom (den=5).
+- Progress cannot get stuck: TOTAL=47, gate-No auto-fills the 5 items, counter reaches 47/47 and #results gets class "on" (8 result rows). No regression here.
+- Privacy: no fetch/XHR, no script src, no img, no localStorage/sessionStorage/document.cookie/indexedDB; only local url(fonts/*.woff2) in fonts.css. The "no cookies / no tracking / no storage / no external requests" claim holds.
+- impressum.html complete: name, postal address, e-mail, §5 DDG, §18(2) MStV, liability paragraphs, "kein medizinisches Angebot" + 116117/112 (lines 161-197). German version is the binding complete one; EN/UK are shorter summaries (acceptable).
+- Node syntax check passes; jsdom load + full interaction produced zero console errors.
+- Build determinism: `python build.py` on a clean copy reproduces index.html byte-for-byte (diff identical), including a second run. index.html is standalone and does not read build.py; with assets/items_provisional.json present build.py reads the cache, not the file it overwrites.
+
+Not verified (stated, not guessed): actual pixel rendering at 360 px and real print output (conclusions above are from CSS + computed widths: main content = 360-32 = 328 px, 5 options at gap 3px ~= 63 px each, no overflow); the Cypriot... the woff2 cmap; and the quality of the DE/UK translations versus any officially validated German/Ukrainian instrument versions (I checked them for completeness, consistency and artifacts only).
+
+================================================================
+VERDICT
+================================================================
+FAIL — the trilingual/validated-instrument promise is not met as shipped: the PC-PTSD-5 is missing its "In the past month, have you..." timeframe in all three languages, and the scoring/method section is German-only on the English and Ukrainian pages.
+
+Single most important fix: add the official PC-PTSD-5 timeframe framing ("In the past month, have you...") to items q25-29 in DE/EN/UK (build.py:117-132), then localize the whyHtml table (index.html:331-336).

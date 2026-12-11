@@ -1,73 +1,67 @@
-# Infinity Braves - Screening
+# Infinity Braves — Screening
 
-Eine Seite, drei Sprachen: Deutsch, English, Ukrainian. 40 Fragen, 9 Bereiche.
-Kostenlos, anonym, ohne Speicherung.
+Eine Seite, drei Sprachen (Deutsch, English, Українська). Kostenlos, anonym, ohne Speicherung.
+**47 Fragen, 8 Bereiche.**
 
-Dateien:
-
-| Datei | Inhalt |
-|---|---|
-| `index.html` | der Test (eine Seite, Sprachumschalter DE/EN/UK) |
-| `impressum.html` | Impressum, Datenschutz, Privacy (DE/EN/UK) |
-| `assets/fonts.css`, `assets/fonts/*.woff2` | lokaler Font Outfit (keine Google-Anfragen) |
-| `assets/qr-telegram.png` | lokaler QR-Code |
-| `build.py` | erzeugt `index.html` (Quelle: eingebettete Fragenliste) |
+Live: https://fil-m.github.io/braves-v4/
 
 ## Aufbau
 
-| Bereich | Fragen | max. Punkte |
-|---|---|---|
-| ADHS | 1-5 | 15 |
-| Autismus-Spektrum | 6-10 | 15 |
-| Dyslexie | 11-15 | 15 |
-| Dyskalkulie | 16-20 | 15 |
-| Dyspraxie | 21-24 | 12 |
-| Trauma / C-PTSD | 25-28 | 12 |
-| Angststoerung | 29-32 | 12 |
-| Zwangsstoerung | 33-36 | 12 |
-| Sensorik | 37-40 | 12 |
+| Bereich | Fragen | Grundlage | Schwelle |
+|---|---|---|---|
+| ADHS | 6 | ASRS-v1.1, Teil A (Kessler et al. 2005) | 4 von 6 markierten Antworten |
+| Autismus-Spektrum | 10 | AQ-10 (Allison et al. 2012, NICE CG142) | 6 von 10 Punkten |
+| Angststörung | 7 | GAD-7 (Spitzer et al. 2006) | 5-9 leicht, 10-14 mittel, 15-21 schwer |
+| Trauma / C-PTSD | 1 + 5 | PC-PTSD-5 (Prins et al. 2015, VA) | 4 von 5 "Ja" |
+| Dyslexie | 5 | eigene Fragen | vorläufig: 3 von 5 |
+| Dyskalkulie | 5 | eigene Fragen | vorläufig: 3 von 5 |
+| Dyspraxie | 4 | eigene Fragen | vorläufig: 3 von 4 |
+| Sensorik | 4 | eigene Fragen | vorläufig: 3 von 4 |
+
+Die ersten vier Bereiche verwenden die Originalinstrumente (englischer Wortlaut) mit den dort
+veröffentlichten Auswertregeln. Die deutschen und ukrainischen Fassungen sind eigene Übersetzungen
+und **nicht validiert**; verbindlich ist das englische Original.
+
+## Dateien
+
+| Datei | Inhalt |
+|---|---|
+| `index.html` | der Test (generiert, nicht direkt bearbeiten) |
+| `build.py` | erzeugt `index.html` aus den eingebetteten Fragen |
+| `impressum.html` | Impressum, Datenschutz, Privacy (DE/EN/UK) |
+| `assets/fonts.css`, `assets/fonts/*.woff2` | lokaler Font Outfit, keine Google-Anfragen |
+| `assets/qr-telegram.png` | lokaler QR-Code |
+| `assets/items_provisional.json` | die 18 eigenen Fragen (Quelle fuer `build.py`) |
 
 ## Auswertung
 
-Antworten: Nein = 1, Manchmal = 2, Ja = 3.
+Jedes Instrument behaelt seine eigene Logik:
 
-Gewertet wird nicht die Summe, sondern die **Zahl der mit "Ja" beantworteten Fragen**
-(so zaehlen auch ASRS, AQ-10 und PC-PTSD-5):
+- **ASRS-v1.1 A**: 1 Punkt pro markierter Antwort (Items 1-3: Manchmal/Oft/Sehr oft; Items 4-6: Oft/Sehr oft), ab 4 positiv.
+- **AQ-10**: 1 Punkt fuer "stimme zu" bei 1, 7, 8, 10 und fuer "stimme nicht zu" bei 2, 3, 4, 5, 6, 9; ab 6 Abklärung.
+- **GAD-7**: Summe 0-21.
+- **PC-PTSD-5**: Eingangsfrage; bei "Nein" wird der Block nicht gewertet. Ab 4 von 5 positiv.
+- **Eigene Bereiche**: mindestens 60 Prozent "Ja", ausdrücklich als vorläufig markiert.
 
-- **Starke Hinweise**: mindestens 60 Prozent der Fragen im Block mit "Ja"
-  (5 Fragen: 3, 4 Fragen: 3)
-- **Hinweise vorhanden**: mindestens 2 mal "Ja" oder mindestens 60 Prozent "Ja/Manchmal"
-- **Geringe Hinweise**: alles darunter
+## Bauen
 
-Angelehnt an:
+```bash
+python build.py          # schreibt index.html
+python -m http.server 8765
+```
 
-| Bereich | Referenz |
-|---|---|
-| ADHS | ASRS-v1.1, Part A (4 von 6) |
-| Autismus | AQ-10 (6 von 10) |
-| Trauma | PC-PTSD-5 (3 von 5) |
-| Angst | GAD-7 (ab 10 von 21) |
-| Zwang | OCI-R (ab 21 von 72) |
-| Dyslexie | Adult Dyslexia Checklist |
-| Dyspraxie | ADC (Erwachsene) |
-| Dyskalkulie | kein kurzes validiertes Instrument, Schwelle vorlaeufig |
-| Sensorik | GSQ, oberes Quartil |
+## Quellen und Lizenzen
 
-**Der Test selbst ist nicht validiert.** Die Schwellen sind an die Zaehlregeln der
-genannten Screenings angelehnt, aber nicht an einer klinischen Stichprobe geprueft.
-Das steht auch auf der Seite selbst (Abschnitt "Warum diese Schwellen?").
+- ASRS-v1.1: Kessler RC et al. (2005), Psychological Medicine 35(2):245-256. WHO / Harvard. Frei fuer klinische und Forschungsnutzung mit Quellenangabe.
+- AQ-10: Allison C, Auyeung B, Baron-Cohen S (2012), JAACAP 51(2):202-212. Autism Research Centre, Cambridge. Frei fuer Non-Profit-Nutzung.
+- GAD-7: Spitzer RL et al. (2006), Archives of Internal Medicine 166(10):1092-1097. Freie Nutzung mit Quellenangabe.
+- PC-PTSD-5: Prins A et al. (2015), US Department of Veterans Affairs. Public Domain.
 
-## Naechster Schritt fuer echte Validierung
+## Nächster Schritt: echte Validierung
 
 1. 100+ Personen fuellen den Test aus.
 2. Bei einem Teil liegt spaeter eine klinische Diagnose vor.
-3. Sensitivitaet und Spezifitaet berechnen, Schwellen verschieben.
+3. Sensitivität und Spezifität berechnen, Schwellen der eigenen Bereiche verschieben.
 
-## Lokal
-
-```bash
-python -m http.server 8765
-# http://localhost:8765/index.html
-```
-
-Funktioniert auch per Doppelklick (file://), weil nichts nachgeladen wird.
+Bis dahin sind die eigenen Bereiche ausdrücklich als vorläufig gekennzeichnet — auf der Seite
+selbst und im Ergebnis.
