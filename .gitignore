@@ -2,3 +2,5 @@ qa_report*.txt
 qa_final.txt
 qa_signoff.txt
 qa_prompt*.md
+qa_round*.txt
+_print_test.*

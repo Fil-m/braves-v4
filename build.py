@@ -248,14 +248,27 @@ footer a{color:#0079a8;font-weight:600;text-decoration:none;margin:0 8px}
 }
 .opts label:has(input:focus-visible){outline:3px solid #1a2b3c;outline-offset:2px}
 @media print{
- header{background:#fff;color:#000;border-bottom:2px solid #000}
- .langbar,#bar,.progress,footer{display:none!important}
- details{display:none!important}
- body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ @page{size:A4;margin:12mm 10mm}
+ header{background:#fff;color:#000;border-bottom:2px solid #000;padding:6px 0}
+ header p{color:#000;font-size:8pt}
+ .langbar,#bar,.progress,footer,details,.intro{display:none!important}
+ body{font-size:8pt;line-height:1.2;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .wrap{max-width:none;margin:0}
+ main{padding:0}
+ h2.sec{font-size:7.5pt;margin:6px 0 2px;padding:2px 5px;color:#000;border:1px solid #999}
+ h2.sec small{font-size:7pt}
+ .stem{font-size:8pt;padding:4px 6px;margin:3px 0}
+ table{font-size:8.5pt}
+ td.num{width:8mm;font-size:7.5pt;padding:2px 0}
+ td.txt{padding:1.5px 3px 1.5px 0}
+ td.ans{width:56mm;padding:1.5px 0}
+ .opts label{font-size:6.8pt;padding:1.5px 1px;border:1px solid #999}
  .opts label:has(input:checked){background:#333!important;color:#fff!important;border-color:#333!important}
- #results{border:1px solid #000;page-break-before:always}
- tr.q{page-break-inside:avoid}
- .opts label{border:1px solid #999}
+ tr.q{page-break-inside:avoid;border-bottom:1px solid #ddd}
+ #results{border:1px solid #000;page-break-before:always;padding:10px}
+ .warnbox{border:1px solid #000}
+ .res-row{margin:8px 0}
+ .res-sub{font-size:7.5pt}
 }
 </style>
 </head>
