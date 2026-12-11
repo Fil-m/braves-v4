@@ -499,10 +499,6 @@ function blockResult(b){
   let n=0; its.forEach(function(it){ if(it.gate) return; const v=val(it.q); if(v===1) n++; });
   return {num:n,den:5,cut:4,lv:n>=4?'high':'low'};
  }
- let y=0,s=0;
- its.forEach(function(it){ const v=val(it.q); if(v===3)y++; else if(v===2)s++; });
- const need=Math.ceil(its.length*0.6);
- return {num:y,den:its.length,cut:need,lv:y>=need?'high':((y>=2||(y+s)>=need)?'mid':'low')};
 }
 
 function ageUnder18(){ return document.getElementById('ageSel').value==='u18'; }
@@ -514,11 +510,7 @@ function ageChange(){
  else { update(); }
 }
 function subFor(b,r){
- if(b.type!=='count') return T[LANG].interpret[b.type];
- var need=Math.ceil(r.den*0.6);
- if(LANG==='uk') return 'Попередній поріг: '+need+' з '+r.den+'. Не валідовано.';
- if(LANG==='en') return 'Provisional threshold: '+need+' of '+r.den+'. Not validated.';
- return 'Vorläufige Schwelle: '+need+' von '+r.den+'. Nicht validiert.';
+ return T[LANG].interpret[b.type];
 }
 function update(){
  const t=T[LANG];
