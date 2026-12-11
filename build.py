@@ -346,6 +346,7 @@ const T = {
    gad7:'GAD-7: 5-9 leicht, 10-14 mittel, 15-21 schwer.',
    pcptsd:'PC-PTSD-5: ab 4 von 5 gilt der Screen als positiv (VA-Empfehlung). Er bildet PTBS nach DSM-5 ab, nicht die komplexe PTBS (ICD-11).',
   },
+  asrsMidNote:'Die Stufe 2-3 ist unsere eigene Einordnung, nicht Teil der ASRS-Regel.',
   score:(a,b)=>a+' von '+b,
   warn:'<strong>Das ist keine Diagnose.</strong> Ein Screening zeigt nur eine Richtung. Für eine Diagnose brauchst du eine Ärztin, einen Arzt oder eine Psychotherapeutin. Bei akuten Beschwerden: 116117, im Notfall 112.',
   why:'Methode, Quellen und Grenzen',
@@ -373,11 +374,12 @@ const T = {
    gad7:'GAD-7: 5-9 mild, 10-14 moderate, 15-21 severe.',
    pcptsd:'PC-PTSD-5: 4 or more of 5 is a positive screen (VA recommendation). It covers PTSD according to DSM-5, not complex PTSD (ICD-11).',
   },
+  asrsMidNote:'The 2-3 band is our own reading, not part of the ASRS rule.',
   score:(a,b)=>a+' of '+b,
   warn:'<strong>This is not a diagnosis.</strong> A screening only shows a direction. For a diagnosis you need a doctor or a psychotherapist. In acute distress call 116117, in an emergency 112.',
   why:'Method, sources and limits',
   whyHead:['Area','Instrument','Scoring','Threshold'],
-  whyIntro:'The areas ADHD, autism, anxiety and trauma use established screening instruments with their published scoring rules. The German and Ukrainian versions are our own translations and are not validated; the English original is authoritative.',
+  whyIntro:'The areas ADHD, autism, anxiety and trauma use established screening instruments with their published scoring rules. The German and Ukrainian versions are our own translations and are not validated; the English original is authoritative. The test as a whole is not validated.',
   licenses:'Sources: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, free for clinical and research use with citation) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; (c) SBC/CA/BA/ARC, Cambridge University; free for non-profit use) · GAD-7 (Spitzer et al. 2006; free to use with citation) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, public domain). Dyslexia, dyscalculia, dyspraxia and sensory items are our own, not validated.',
   rights:'<strong>A diagnosis alone does not give you rights.</strong> A degree of disability (GdB) is applied for separately and depends on functional limitations. Special protections such as dismissal protection and workplace adjustments apply only with severe disability (GdB 50) or equalisation (from GdB 30). Psychotherapy is covered by statutory insurance when medically indicated and approved. This applies to everyone in Germany, regardless of citizenship.'
  },
@@ -400,11 +402,12 @@ const T = {
    gad7:'GAD-7: 5-9 легка, 10-14 помірна, 15-21 тяжка тривожність.',
    pcptsd:'PC-PTSD-5: від 4 з 5 — позитивний скринінг (рекомендація VA). Він охоплює ПТСР за DSM-5, а не комплексний ПТСР (ICD-11).',
   },
+  asrsMidNote:'Смуга 2-3 — наше власне трактування, не частина правила ASRS.',
   score:(a,b)=>a+' з '+b,
   warn:'<strong>Це не діагноз.</strong> Скринінг показує лише напрямок. Для діагнозу потрібен лікар або психотерапевт. При гострих станах: 116117, у невідкладному випадку 112.',
   why:'Метод, джерела та межі',
   whyHead:['Сфера','Інструмент','Підрахунок','Поріг'],
-  whyIntro:'Сфери СДУГ, аутизму, тривожності й травми використовують відомі скринінгові інструменти з їхніми опублікованими правилами. Німецька та українська версії — власний переклад і не валідовані; авторитетною є англійська оригінальна версія.',
+  whyIntro:'Сфери СДУГ, аутизму, тривожності й травми використовують відомі скринінгові інструменти з їхніми опублікованими правилами. Німецька та українська версії — власний переклад і не валідовані; авторитетною є англійська оригінальна версія. Тест у цілому не валідований.',
   licenses:'Джерела: ASRS-v1.1 (Kessler et al. 2005; WHO/Harvard, вільно для клінічного й дослідницького використання з посиланням) · AQ-10 (Allison, Auyeung & Baron-Cohen 2012; (c) SBC/CA/BA/ARC, Cambridge University; вільно для неприбуткового використання) · GAD-7 (Spitzer et al. 2006; вільно з посиланням) · PC-PTSD-5 (Prins et al. 2015; US Department of Veterans Affairs, суспільне надбання). Дислексія, дискалькулія, диспраксія й сенсорика — власні питання без валідації.',
   rights:'<strong>Діагноз сам по собі не дає прав.</strong> Ступінь інвалідності (GdB) оформлюється окремо і залежить від функціональних обмежень. Особливі права, зокрема захист від звільнення й компенсації, виникають лише за тяжкої інвалідності (GdB 50) або зрівняння у правах (від GdB 30). Психотерапію каса оплачує за наявності показань і після погодження. Це стосується всіх у Німеччині незалежно від громадянства.'
  }
@@ -544,6 +547,7 @@ function ageChange(){
  else { update(); }
 }
 function subFor(b,r){
+ if(b.type==='asrs') return T[LANG].interpret.asrs+' '+T[LANG].asrsMidNote;
  if(b.type!=='count') return T[LANG].interpret[b.type];
  var need=Math.ceil(r.den*0.6);
  if(LANG==='uk') return 'Попередній поріг: '+need+' з '+r.den+'. Не валідовано.';
