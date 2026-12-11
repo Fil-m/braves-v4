@@ -28,7 +28,8 @@ und **nicht validiert**; verbindlich ist das englische Original.
 | `build.py` | erzeugt `index.html` aus den eingebetteten Fragen |
 | `impressum.html` | Impressum, Datenschutz, Privacy (DE/EN/UK) |
 | `assets/fonts.css`, `assets/fonts/*.woff2` | lokaler Font Outfit, keine Google-Anfragen |
-| `assets/qr-telegram.png` | lokaler QR-Code |
+| `assets/qr-telegram.png` | lokaler QR-Code, derzeit auf keiner Seite eingebunden |
+| `branding/logo.png` | Logo-Datei, derzeit nicht eingebunden |
 
 ## Zielgruppe
 

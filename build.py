@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Vier validierte Screener: ASRS-v1.1 Part A, AQ-10, GAD-7, PC-PTSD-5.
+"""Vier etablierte Screening-Instrumente: ASRS-v1.1 Part A, AQ-10, GAD-7, PC-PTSD-5.
+Die deutschen und ukrainischen Fassungen sind eigene Uebersetzungen und nicht validiert.
 Erzeugt index.html (29 Items, DE/EN/UK)."""
 import re, json, os
 
 SRC = 'index.html'
 
-# ---------- validierte Instrumente ----------
+# ---------- etablierte Screening-Instrumente (Originale validiert, Uebersetzungen nicht) ----------
 # Antwortskalen
 S_ASRS = [(1, 'Nie', 'Never', 'Ніколи'), (2, 'Selten', 'Rarely', 'Рідко'),
           (3, 'Manchmal', 'Sometimes', 'Іноді'), (4, 'Oft', 'Often', 'Часто'),
@@ -551,7 +552,8 @@ function update(){
   const r=blockResult(b);
   const div=document.createElement('div'); div.className='res-row';
   if(r.na){
-   div.innerHTML='<div class="res-head"><span>'+esc(b.name[LANG])+'</span><span class="k lvl-low">'+t.score(0,5)+' · '+t.lvNa+'</span></div>';
+   div.innerHTML='<div class="res-head"><span>'+esc(b.name[LANG])+'</span><span class="k lvl-low">'+t.lvNa+'</span></div>'+
+     '<div class="res-sub">'+esc(subFor(b,r))+'</div>';
    list.appendChild(div); return;
   }
   var label=(b.type==='gad7'&&r.band)?(t.gadBand[r.band]||t.gadBand.minimal)

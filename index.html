@@ -393,7 +393,8 @@ function update(){
   const r=blockResult(b);
   const div=document.createElement('div'); div.className='res-row';
   if(r.na){
-   div.innerHTML='<div class="res-head"><span>'+esc(b.name[LANG])+'</span><span class="k lvl-low">'+t.score(0,5)+' · '+t.lvNa+'</span></div>';
+   div.innerHTML='<div class="res-head"><span>'+esc(b.name[LANG])+'</span><span class="k lvl-low">'+t.lvNa+'</span></div>'+
+     '<div class="res-sub">'+esc(subFor(b,r))+'</div>';
    list.appendChild(div); return;
   }
   var label=(b.type==='gad7'&&r.band)?(t.gadBand[r.band]||t.gadBand.minimal)
